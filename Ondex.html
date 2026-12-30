@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Atelier Velvet Nails — Boutique Nail Studio</title>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#FAF7F4',
+            roseNude: '#E8D5CE',
+            espresso: '#2C221E',
+            goldMuted: '#B8936C',
+            goldDark: '#9A7853',
+            whatsapp: '#25D366',
+            whatsappDark: '#1EBE5D',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+
+    .tap:active { transform: scale(0.97); }
+  </style>
+</head>
+
+<body class="bg-[#EDE6DF] text-espresso font-sans antialiased selection:bg-roseNude selection:text-espresso">
+
+  <!-- Mobile-First App Container -->
+  <div class="relative mx-auto min-h-screen w-full max-w-md bg-alabaster shadow-2xl flex flex-col pb-24">
+
+    <!-- ==================== HIDDEN ADMIN BAR (ONLY VISIBLE WHEN UNLOCKED) ==================== -->
+    <div id="admin-top-bar" class="hidden sticky top-0 z-40 bg-espresso text-alabaster px-3.5 py-2 flex items-center justify-between gap-2 border-b border-white/10">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Live Sync Status Indicator -->
+        <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-alabaster shrink-0">
+          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="sync-label">Connecting...</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="admin-toggle-view-btn" type="button" class="tap px-2.5 py-1 rounded-lg bg-goldMuted hover:bg-goldDark text-white text-[11px] font-bold transition-colors"></button>
+        <button id="admin-lock-btn" type="button" class="tap px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster text-[11px] font-bold transition-colors"></button>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN HEADER (CLIENT & MANAGER) ==================== -->
+    <header class="sticky top-0 z-30 bg-alabaster/95 backdrop-blur-md border-b border-roseNude/70 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Salon Brand (Secret 5-tap trigger for Admin PIN) -->
+        <div id="salon-brand-trigger" class="flex items-center gap-3 min-w-0 cursor-pointer select-none">
+          <div id="salon-monogram" class="w-10 h-10 rounded-xl bg-gradient-to-br from-goldMuted to-espresso text-alabaster font-serif text-sm font-bold flex items-center justify-center shadow-sm shrink-0">
+            AV
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-salon-name" class="font-serif text-lg font-bold text-espresso truncate leading-tight">
+              Atelier Velvet Nails
+            </h1>
+            <p id="header-salon-subtitle" class="text-[11px] text-stone-500 truncate mt-0.5">
+              Boutique Nail Studio • Mauritius
+            </p>
+          </div>
+        </div>
+
+        <!-- Bilingual EN | FR Switcher -->
+        <div class="flex items-center bg-roseNude/60 p-0.5 rounded-xl shrink-0" role="group" aria-label="Language switcher">
+          <button id="lang-en-btn" type="button" class="tap px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all">EN</button>
+          <button id="lang-fr-btn" type="button" class="tap px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all">FR</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================================ -->
+    <!-- VIEW 1: CLIENT BOOKING VIEW                                                  -->
+    <!-- ============================================================================ -->
+    <main id="client-view" class="flex-1 px-4 pt-4 space-y-5">
+
+      <!-- Hours & Deposit Banner -->
+      <div class="rounded-2xl bg-white border border-roseNude p-3.5 flex items-start gap-3 shadow-xs">
+        <div class="w-8 h-8 rounded-xl bg-roseNude/50 text-goldDark flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="text-xs leading-relaxed">
+          <p id="banner-hours-text" class="font-bold text-espresso"></p>
+          <p id="banner-deposit-text" class="text-[11px] text-stone-500 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- STEP 1: SERVICE SELECTION -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="lbl-step-services" class="font-serif text-lg font-bold text-espresso"></h2>
+          <span id="lbl-services-count" class="text-xs font-semibold text-stone-400"></span>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="service-cat-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Multi-select Service Cards -->
+        <div id="client-services-list" class="space-y-3"></div>
+      </section>
+
+      <!-- STEP 2: INTERACTIVE MONTHLY CALENDAR -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="lbl-step-date" class="font-serif text-lg font-bold text-espresso"></h2>
+          <div class="flex items-center gap-2.5 text-[10px] font-semibold text-stone-500">
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-goldMuted"></span><span id="lbl-cal-booked"></span></span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-stone-200 border border-stone-300"></span><span id="lbl-cal-blocked"></span></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <button id="cal-prev-btn" type="button" class="tap p-2 rounded-xl bg-alabaster hover:bg-roseNude/40 text-espresso transition-colors" aria-label="Previous month">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <h3 id="cal-month-label" class="font-serif text-base font-bold text-espresso capitalize"></h3>
+            <button id="cal-next-btn" type="button" class="tap p-2 rounded-xl bg-alabaster hover:bg-roseNude/40 text-espresso transition-colors" aria-label="Next month">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <div id="cal-weekdays" class="grid grid-cols-7 gap-1 text-center mb-1.5"></div>
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+      </section>
+
+      <!-- STEP 3: DURATION-AWARE TIME SLOTS -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lbl-step-time" class="font-serif text-lg font-bold text-espresso"></h2>
+          <span id="selected-time-range-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-roseNude/70 text-espresso"></span>
+        </div>
+
+        <div id="time-slots-container" class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3"></div>
+      </section>
+
+      <!-- STEP 4: CLIENT DETAILS & LIVE BOOKING SUMMARY -->
+      <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3.5">
+        <h2 id="lbl-step-details" class="font-serif text-lg font-bold text-espresso"></h2>
+
+        <div>
+          <label id="lbl-client-name" for="inp-client-name" class="block text-xs font-bold text-espresso mb-1"></label>
+          <input id="inp-client-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-roseNude text-sm focus:outline-none focus:ring-2 focus:ring-goldMuted/40 focus:border-goldMuted" />
+        </div>
+
+        <div>
+          <label id="lbl-client-phone" for="inp-client-phone" class="block text-xs font-bold text-espresso mb-1"></label>
+          <input id="inp-client-phone" type="tel" placeholder="+230 5712 3456" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-roseNude text-sm focus:outline-none focus:ring-2 focus:ring-goldMuted/40 focus:border-goldMuted" />
+        </div>
+
+        <div>
+          <label id="lbl-payment-method" class="block text-xs font-bold text-espresso mb-1.5"></label>
+          <div id="client-payment-pills" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div>
+          <label id="lbl-client-notes" for="inp-client-notes" class="block text-xs font-bold text-espresso mb-1"></label>
+          <input id="inp-client-notes" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-roseNude text-sm focus:outline-none focus:ring-2 focus:ring-goldMuted/40 focus:border-goldMuted" />
+        </div>
+
+        <!-- Live Booking Summary -->
+        <div id="live-summary-box" class="hidden rounded-2xl bg-alabaster border border-roseNude p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between border-b border-roseNude/70 pb-1.5">
+            <span id="lbl-live-summary" class="font-bold uppercase tracking-wider text-[10px] text-goldDark"></span>
+            <span id="live-summary-datetime" class="font-bold text-espresso"></span>
+          </div>
+          <div id="live-summary-items" class="space-y-1 text-stone-600"></div>
+          <div class="flex items-center justify-between pt-1.5 border-t border-roseNude/70 text-sm font-extrabold text-espresso">
+            <span id="lbl-live-total"></span>
+            <span id="live-summary-total" class="text-goldDark"></span>
+          </div>
+        </div>
+
+        <button id="confirm-booking-btn" type="button" class="tap w-full py-3.5 px-4 rounded-2xl bg-espresso hover:bg-stone-800 text-alabaster font-extrabold text-sm shadow-lg transition-colors"></button>
+      </section>
+    </main>
+
+    <!-- Floating Summary Bar (Client View) -->
+    <div id="client-floating-bar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[416px] z-40 animate-slide-up">
+      <div class="bg-espresso text-alabaster rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between gap-3 border border-white/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="bar-count" class="w-8 h-8 rounded-xl bg-goldMuted text-white font-extrabold text-sm flex items-center justify-center shrink-0">0</span>
+          <div class="min-w-0">
+            <p id="bar-duration" class="text-[11px] text-roseNude font-medium leading-none"></p>
+            <p id="bar-price" class="text-sm font-extrabold text-white mt-0.5 leading-tight"></p>
+          </div>
+        </div>
+        <button id="bar-jump-btn" type="button" class="tap px-3.5 py-2 rounded-xl bg-goldMuted hover:bg-goldDark text-white text-xs font-bold shrink-0 transition-colors"></button>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- VIEW 2: STUDIO MANAGER VIEW (ONLY ACCESSIBLE AFTER PIN UNLOCK)               -->
+    <!-- ============================================================================ -->
+    <main id="manager-view" class="hidden flex-1 px-4 pt-4 space-y-4">
+
+      <!-- KPI Cards -->
+      <section class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 border border-roseNude/80 shadow-xs">
+          <p id="kpi-lbl-active" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 truncate"></p>
+          <p id="kpi-val-active" class="text-xl font-extrabold text-espresso mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-roseNude/80 shadow-xs">
+          <p id="kpi-lbl-paid" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 truncate"></p>
+          <p id="kpi-val-paid" class="text-base font-extrabold text-emerald-700 mt-1.5">Rs 0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-roseNude/80 shadow-xs">
+          <p id="kpi-lbl-pending" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 truncate"></p>
+          <p id="kpi-val-pending" class="text-base font-extrabold text-amber-700 mt-1.5">Rs 0</p>
+        </div>
+      </section>
+
+      <!-- Manager Sub-Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-roseNude/80 pb-2">
+        <button id="mtab-schedule" type="button" data-mtab="schedule" class="mtab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all"></button>
+        <button id="mtab-blocked" type="button" data-mtab="blocked" class="mtab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all"></button>
+        <button id="mtab-clients" type="button" data-mtab="clients" class="mtab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all"></button>
+        <button id="mtab-settings" type="button" data-mtab="settings" class="mtab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all"></button>
+      </div>
+
+      <!-- SUB-TAB 1: SCHEDULE -->
+      <div id="panel-schedule" class="space-y-3.5">
+        <div class="bg-white p-3 rounded-2xl border border-roseNude/80 shadow-xs space-y-2.5">
+          <div class="flex items-center gap-1.5">
+            <button id="filter-today-btn" type="button" class="tap px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors"></button>
+            <button id="filter-all-btn" type="button" class="tap px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors"></button>
+            <input id="filter-date-input" type="date" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-alabaster border border-roseNude text-xs font-bold text-espresso focus:outline-none focus:border-goldMuted" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="open-walkin-btn" type="button" class="tap flex-1 py-2 px-3 rounded-xl bg-espresso hover:bg-stone-800 text-alabaster text-xs font-bold transition-colors"></button>
+            <button id="open-cancel-all-btn" type="button" class="tap py-2 px-3.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors"></button>
+          </div>
+        </div>
+
+        <div id="mgr-appointments-list" class="space-y-3"></div>
+      </div>
+
+      <!-- SUB-TAB 2: BLOCKED DATES -->
+      <div id="panel-blocked" class="hidden space-y-4 pb-6">
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3">
+          <div>
+            <h3 id="lbl-blk-title" class="font-serif text-base font-bold text-espresso"></h3>
+            <p id="lbl-blk-desc" class="text-xs text-stone-500 mt-0.5"></p>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button id="blk-prev-btn" type="button" class="tap p-2 rounded-xl bg-alabaster hover:bg-roseNude/40 text-espresso">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <h4 id="blk-month-label" class="font-serif text-sm font-bold text-espresso capitalize"></h4>
+            <button id="blk-next-btn" type="button" class="tap p-2 rounded-xl bg-alabaster hover:bg-roseNude/40 text-espresso">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <div id="blk-weekdays" class="grid grid-cols-7 gap-1 text-center"></div>
+          <div id="blk-grid" class="grid grid-cols-7 gap-1"></div>
+
+          <div class="pt-2 border-t border-roseNude/60 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="blk-sel-date-lbl" class="text-xs font-extrabold text-espresso"></span>
+              <span id="blk-sel-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+            </div>
+            <div id="blk-reason-pills" class="flex flex-wrap gap-1.5"></div>
+            <input id="blk-reason-input" type="text" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+            <button id="blk-toggle-btn" type="button" class="tap w-full py-2.5 rounded-xl font-bold text-xs transition-colors"></button>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-2.5">
+          <h3 id="lbl-blk-list" class="text-xs font-bold uppercase tracking-wider text-stone-500"></h3>
+          <div id="blk-list-container" class="space-y-2"></div>
+        </section>
+      </div>
+
+      <!-- SUB-TAB 3: CLIENTS & NOTES -->
+      <div id="panel-clients" class="hidden space-y-4 pb-6">
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3">
+          <h3 id="lbl-cli-add" class="text-xs font-bold uppercase tracking-wider text-stone-500"></h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cli-name-inp" type="text" class="px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+            <input id="cli-phone-inp" type="tel" placeholder="+230 5..." class="px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+          </div>
+          <input id="cli-notes-inp" type="text" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+          <button id="cli-save-btn" type="button" class="tap w-full py-2.5 rounded-xl bg-espresso text-alabaster text-xs font-bold"></button>
+        </section>
+        <div id="mgr-clients-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-TAB 4: SETTINGS & SERVICES -->
+      <div id="panel-settings" class="hidden space-y-4 pb-6">
+        <!-- Quick Share Links -->
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-2.5">
+          <h3 id="lbl-share-links" class="text-xs font-bold uppercase tracking-wider text-stone-500"></h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="copy-client-link-btn" type="button" class="tap py-2.5 px-3 rounded-xl bg-alabaster hover:bg-roseNude/50 border border-roseNude text-espresso text-xs font-bold transition-colors"></button>
+            <button id="copy-admin-link-btn" type="button" class="tap py-2.5 px-3 rounded-xl bg-espresso hover:bg-stone-800 text-alabaster text-xs font-bold transition-colors"></button>
+          </div>
+        </section>
+
+        <!-- Studio Config -->
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3">
+          <h3 id="lbl-cfg-studio" class="text-xs font-bold uppercase tracking-wider text-stone-500"></h3>
+          <div>
+            <label id="lbl-cfg-name" for="cfg-name" class="block text-xs font-bold text-espresso mb-1"></label>
+            <input id="cfg-name" type="text" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-sm focus:outline-none focus:border-goldMuted" />
+          </div>
+          <div>
+            <label id="lbl-cfg-sub" for="cfg-sub" class="block text-xs font-bold text-espresso mb-1"></label>
+            <input id="cfg-sub" type="text" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-sm focus:outline-none focus:border-goldMuted" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lbl-cfg-wa" for="cfg-wa" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="cfg-wa" type="tel" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-sm focus:outline-none focus:border-goldMuted" />
+            </div>
+            <div>
+              <label id="lbl-cfg-pin" for="cfg-pin" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="cfg-pin" type="text" maxlength="4" pattern="[0-9]*" inputmode="numeric" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-sm font-bold tracking-widest focus:outline-none focus:border-goldMuted" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label id="lbl-cfg-open" for="cfg-open" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="cfg-open" type="number" min="6" max="14" class="w-full px-2.5 py-2 rounded-xl bg-alabaster border border-roseNude text-xs font-bold focus:outline-none focus:border-goldMuted" />
+            </div>
+            <div>
+              <label id="lbl-cfg-close" for="cfg-close" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="cfg-close" type="number" min="13" max="23" class="w-full px-2.5 py-2 rounded-xl bg-alabaster border border-roseNude text-xs font-bold focus:outline-none focus:border-goldMuted" />
+            </div>
+            <div>
+              <label id="lbl-cfg-buf" for="cfg-buf" class="block text-xs font-bold text-espresso mb-1"></label>
+              <select id="cfg-buf" class="w-full px-2 py-2 rounded-xl bg-alabaster border border-roseNude text-xs font-bold focus:outline-none focus:border-goldMuted">
+                <option value="0">0 min</option>
+                <option value="5">5 min</option>
+                <option value="10">10 min</option>
+                <option value="15">15 min</option>
+                <option value="20">20 min</option>
+              </select>
+            </div>
+          </div>
+          <button id="save-cfg-btn" type="button" class="tap w-full py-2.5 rounded-xl bg-goldMuted hover:bg-goldDark text-white text-xs font-bold transition-colors"></button>
+        </section>
+
+        <!-- Add New Service -->
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-2.5">
+          <h3 id="lbl-add-srv" class="text-xs font-bold uppercase tracking-wider text-stone-500"></h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-srv-en" type="text" placeholder="Name (EN)" class="px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+            <input id="new-srv-fr" type="text" placeholder="Nom (FR)" class="px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="new-srv-cat" class="px-2 py-2 rounded-xl bg-alabaster border border-roseNude text-xs font-semibold focus:outline-none focus:border-goldMuted">
+              <option value="catGel">Gel & BIAB</option>
+              <option value="catExt">Extensions</option>
+              <option value="catArt">Nail Art</option>
+              <option value="catPedi">Pedicure</option>
+            </select>
+            <input id="new-srv-price" type="number" placeholder="Rs" class="px-2.5 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+            <input id="new-srv-dur" type="number" placeholder="min" class="px-2.5 py-2 rounded-xl bg-alabaster border border-roseNude text-xs focus:outline-none focus:border-goldMuted" />
+          </div>
+          <button id="add-srv-btn" type="button" class="tap w-full py-2.5 rounded-xl bg-espresso text-alabaster text-xs font-bold"></button>
+        </section>
+
+        <!-- Manage Existing Services & Photos -->
+        <section class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3">
+          <h3 id="lbl-mgr-srvs" class="text-xs font-bold uppercase tracking-wider text-stone-500"></h3>
+          <div id="mgr-services-list" class="space-y-3.5"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: 4-DIGIT PIN LOCK                                                      -->
+    <!-- ============================================================================ -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-espresso/75 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-xs bg-alabaster rounded-3xl p-6 shadow-2xl border border-roseNude space-y-5 text-center">
+        <div class="space-y-1">
+          <div class="w-11 h-11 rounded-2xl bg-espresso text-goldMuted flex items-center justify-center mx-auto text-lg font-bold shadow-sm">🔒</div>
+          <h2 id="pin-title" class="font-serif text-lg font-bold text-espresso pt-1"></h2>
+          <p id="pin-subtitle" class="text-xs text-stone-500"></p>
+        </div>
+
+        <!-- 4 PIN Dots -->
+        <div id="pin-dots" class="flex items-center justify-center gap-3 py-1">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-espresso/40 transition-all"></span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-espresso/40 transition-all"></span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-espresso/40 transition-all"></span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-espresso/40 transition-all"></span>
+        </div>
+
+        <p id="pin-error" class="hidden text-xs font-bold text-red-600"></p>
+
+        <!-- Numeric Keypad -->
+        <div id="pin-keypad" class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-pin-key="1" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">1</button>
+          <button type="button" data-pin-key="2" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">2</button>
+          <button type="button" data-pin-key="3" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">3</button>
+          <button type="button" data-pin-key="4" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">4</button>
+          <button type="button" data-pin-key="5" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">5</button>
+          <button type="button" data-pin-key="6" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">6</button>
+          <button type="button" data-pin-key="7" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">7</button>
+          <button type="button" data-pin-key="8" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">8</button>
+          <button type="button" data-pin-key="9" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">9</button>
+          <button id="pin-cancel-btn" type="button" class="tap h-12 rounded-2xl bg-stone-200/70 text-xs font-bold text-stone-600">✕</button>
+          <button type="button" data-pin-key="0" class="tap h-12 rounded-2xl bg-white border border-roseNude text-base font-extrabold text-espresso shadow-2xs">0</button>
+          <button id="pin-back-btn" type="button" class="tap h-12 rounded-2xl bg-stone-200/70 text-sm font-bold text-espresso">⌫</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: BOOKING CONFIRMATION & WHATSAPP                                       -->
+    <!-- ============================================================================ -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-espresso/60 backdrop-blur-xs animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-md max-h-[90vh] bg-alabaster rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+        <div class="bg-white px-5 pt-4 pb-3 border-b border-roseNude flex items-center justify-between">
+          <div>
+            <h2 id="cm-title" class="font-serif text-lg font-bold text-espresso"></h2>
+            <p id="cm-subtitle" class="text-xs text-stone-500"></p>
+          </div>
+          <button id="cm-close-btn" type="button" class="p-2 rounded-xl bg-stone-100 text-stone-600">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div class="bg-[#E7F8EE] rounded-2xl p-4 border border-[#25D366]/30">
+            <pre id="cm-wa-text" class="text-xs text-emerald-950 font-sans whitespace-pre-wrap leading-relaxed bg-white/90 rounded-xl p-3 border border-emerald-200/70"></pre>
+          </div>
+          <div class="space-y-2">
+            <button id="cm-send-wa-btn" type="button" class="tap w-full py-3.5 px-4 rounded-2xl bg-whatsapp hover:bg-whatsappDark text-white font-extrabold text-sm shadow-lg shadow-whatsapp/30 transition-colors"></button>
+            <button id="cm-copy-btn" type="button" class="tap w-full py-2.5 px-4 rounded-xl bg-stone-200/80 text-espresso font-bold text-xs"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: FINISHED EARLY                                                        -->
+    <!-- ============================================================================ -->
+    <div id="early-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-espresso/60 backdrop-blur-xs animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-md bg-alabaster rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+        <div class="bg-white px-5 pt-4 pb-3 border-b border-roseNude flex items-center justify-between">
+          <div>
+            <h2 id="et-title" class="font-serif text-lg font-bold text-espresso"></h2>
+            <p id="et-subtitle" class="text-xs text-stone-500"></p>
+          </div>
+          <button id="et-close-btn" type="button" class="p-2 rounded-xl bg-stone-100 text-stone-600">✕</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-3 gap-2">
+            <button id="et-now-btn" type="button" class="tap py-2.5 rounded-xl bg-white border border-roseNude text-xs font-bold text-espresso"></button>
+            <button id="et-15-btn" type="button" class="tap py-2.5 rounded-xl bg-white border border-roseNude text-xs font-bold text-espresso"></button>
+            <button id="et-30-btn" type="button" class="tap py-2.5 rounded-xl bg-white border border-roseNude text-xs font-bold text-espresso"></button>
+          </div>
+          <div>
+            <label id="et-time-lbl" for="et-time-input" class="block text-xs font-bold text-espresso mb-1.5"></label>
+            <input id="et-time-input" type="time" class="w-full px-4 py-3 rounded-xl bg-white border border-roseNude text-base font-extrabold text-espresso focus:outline-none focus:border-goldMuted" />
+          </div>
+          <button id="et-confirm-btn" type="button" class="tap w-full py-3.5 rounded-2xl bg-goldMuted hover:bg-goldDark text-white font-extrabold text-sm shadow-md transition-colors"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: NOTIFY NEXT CLIENT                                                    -->
+    <!-- ============================================================================ -->
+    <div id="notify-next-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-espresso/60 backdrop-blur-xs animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-md max-h-[90vh] bg-alabaster rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+        <div class="bg-white px-5 pt-4 pb-3 border-b border-roseNude flex items-center justify-between">
+          <div>
+            <h2 id="nn-title" class="font-serif text-lg font-bold text-espresso"></h2>
+            <p id="nn-subtitle" class="text-xs text-stone-500"></p>
+          </div>
+          <button id="nn-close-btn" type="button" class="p-2 rounded-xl bg-stone-100 text-stone-600">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div class="bg-white rounded-2xl p-3.5 border border-roseNude flex items-center justify-between gap-2">
+            <div>
+              <p id="nn-client-name" class="text-sm font-extrabold text-espresso"></p>
+              <p id="nn-client-phone" class="text-xs text-stone-500"></p>
+            </div>
+            <span id="nn-orig-time" class="px-2.5 py-1 rounded-xl bg-roseNude/60 text-espresso text-xs font-bold shrink-0"></span>
+          </div>
+          <textarea id="nn-msg-textarea" rows="5" class="w-full p-3.5 rounded-2xl bg-white border border-roseNude text-xs text-espresso leading-relaxed focus:outline-none focus:border-goldMuted"></textarea>
+          <div class="space-y-2">
+            <button id="nn-send-wa-btn" type="button" class="tap w-full py-3.5 px-4 rounded-2xl bg-whatsapp hover:bg-whatsappDark text-white font-extrabold text-sm shadow-lg shadow-whatsapp/30"></button>
+            <button id="nn-copy-btn" type="button" class="tap w-full py-2.5 px-4 rounded-xl bg-stone-200/80 text-espresso font-bold text-xs"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: CANCEL ALL & NOTIFY AFFECTED CLIENTS                                  -->
+    <!-- ============================================================================ -->
+    <div id="cancel-all-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-espresso/60 backdrop-blur-xs animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-md max-h-[90vh] bg-alabaster rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+        <div class="bg-white px-5 pt-4 pb-3 border-b border-roseNude flex items-center justify-between">
+          <div>
+            <h2 id="ca-title" class="font-serif text-lg font-bold text-red-700"></h2>
+            <p id="ca-subtitle" class="text-xs text-stone-500"></p>
+          </div>
+          <button id="ca-close-btn" type="button" class="p-2 rounded-xl bg-stone-100 text-stone-600">✕</button>
+        </div>
+
+        <div id="ca-step-select" class="p-5 overflow-y-auto space-y-4">
+          <div class="space-y-2.5">
+            <label class="block bg-white rounded-2xl p-3.5 border border-roseNude cursor-pointer space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="ca-scope" value="date" checked class="accent-espresso w-4 h-4" />
+                  <span id="ca-opt-date-lbl" class="text-xs font-extrabold text-espresso"></span>
+                </div>
+                <span id="ca-opt-date-count" class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold"></span>
+              </div>
+              <input id="ca-date-input" type="date" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs font-bold text-espresso" />
+            </label>
+            <label class="block bg-white rounded-2xl p-3.5 border border-roseNude cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="ca-scope" value="all" class="accent-espresso w-4 h-4" />
+                  <span id="ca-opt-all-lbl" class="text-xs font-extrabold text-espresso"></span>
+                </div>
+                <span id="ca-opt-all-count" class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold"></span>
+              </div>
+            </label>
+          </div>
+          <button id="ca-execute-btn" type="button" class="tap w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md"></button>
+        </div>
+
+        <div id="ca-step-notify" class="hidden p-5 overflow-y-auto space-y-3.5">
+          <div id="ca-done-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs font-semibold text-emerald-900"></div>
+          <div id="ca-affected-list" class="space-y-2.5"></div>
+          <button id="ca-finish-btn" type="button" class="tap w-full py-3 rounded-2xl bg-espresso text-alabaster font-bold text-xs"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: ADD WALK-IN                                                           -->
+    <!-- ============================================================================ -->
+    <div id="walkin-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-espresso/60 backdrop-blur-xs animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-md max-h-[90vh] bg-alabaster rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+        <div class="bg-white px-5 pt-4 pb-3 border-b border-roseNude flex items-center justify-between">
+          <h2 id="wi-title" class="font-serif text-lg font-bold text-espresso"></h2>
+          <button id="wi-close-btn" type="button" class="p-2 rounded-xl bg-stone-100 text-stone-600">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="wi-lbl-name" for="wi-name" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="wi-name" type="text" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm" />
+            </div>
+            <div>
+              <label id="wi-lbl-phone" for="wi-phone" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="wi-phone" type="tel" placeholder="5712 3456" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="wi-lbl-date" for="wi-date" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="wi-date" type="date" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm" />
+            </div>
+            <div>
+              <label id="wi-lbl-time" for="wi-time" class="block text-xs font-bold text-espresso mb-1"></label>
+              <input id="wi-time" type="time" value="11:30" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm" />
+            </div>
+          </div>
+          <div>
+            <label id="wi-lbl-srv" for="wi-service" class="block text-xs font-bold text-espresso mb-1"></label>
+            <select id="wi-service" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="wi-lbl-pay" for="wi-pay" class="block text-xs font-bold text-espresso mb-1"></label>
+              <select id="wi-pay" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm">
+                <option value="MCB Juice">MCB Juice</option>
+                <option value="Cash">Cash</option>
+                <option value="Blink">Blink</option>
+              </select>
+            </div>
+            <div>
+              <label id="wi-lbl-status" for="wi-status" class="block text-xs font-bold text-espresso mb-1"></label>
+              <select id="wi-status" class="w-full px-3 py-2 rounded-xl bg-white border border-roseNude text-sm">
+                <option value="unpaid">Unpaid</option>
+                <option value="deposit">Deposit Paid</option>
+                <option value="paid">Paid in Full</option>
+              </select>
+            </div>
+          </div>
+          <button id="wi-save-btn" type="button" class="tap w-full py-3 rounded-2xl bg-espresso text-alabaster font-extrabold text-sm shadow-md"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL: FULL-SCREEN PHOTO LIGHTBOX                                            -->
+    <!-- ============================================================================ -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-[70] bg-espresso/95 backdrop-blur-sm flex flex-col items-center justify-between p-4 animate-fade-in" role="dialog" aria-modal="true">
+      <div class="w-full max-w-md flex items-center justify-between text-alabaster">
+        <div class="min-w-0">
+          <h3 id="lb-title" class="font-serif text-base font-bold truncate"></h3>
+          <p id="lb-counter" class="text-xs text-roseNude"></p>
+        </div>
+        <button id="lb-close-btn" type="button" class="tap w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="flex-1 w-full max-w-md flex items-center justify-center my-4">
+        <img id="lb-img" src="" alt="Nail preview" class="max-h-[70vh] max-w-full rounded-2xl shadow-2xl object-contain" />
+      </div>
+      <div class="w-full max-w-md flex items-center justify-center gap-4 pb-2">
+        <button id="lb-prev-btn" type="button" class="tap px-5 py-2.5 rounded-xl bg-white/15 text-white text-xs font-bold">← Prev</button>
+        <button id="lb-next-btn" type="button" class="tap px-5 py-2.5 rounded-xl bg-white/15 text-white text-xs font-bold">Next →</button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-espresso text-alabaster text-xs font-bold shadow-xl whitespace-nowrap animate-fade-in">
+      <span id="toast-msg"></span>
+    </div>
+
+  </div>
+
+  <!-- ==================== MODULAR FIREBASE + APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      onSnapshot,
+      updateDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================
+    // 1. FIREBASE CONFIGURATION (HARDCODED)
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4TO9lwovTIakPJpx18pQcHKh8f5sdYhM",
+      authDomain: "velvet-nails-b2fed.firebaseapp.com",
+      projectId: "velvet-nails-b2fed",
+      storageBucket: "velvet-nails-b2fed.firebasestorage.app",
+      messagingSenderId: "749806827842",
+      appId: "1:749806827842:web:d32274a9b612e80c6370db",
+      measurementId: "G-DG5JBC9YC4"
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (err) {
+      console.warn("Firebase init fallback to local mode:", err);
+    }
+
+    // =========================================================
+    // 2. INLINE SVG NAIL ART THUMBNAILS & DEFAULT CONFIG
+    // =========================================================
+    function makeNailSvg(bg1, bg2, nailColor, tipColor, accentType, label) {
+      let accent = '';
+      if (accentType === 'french') {
+        accent = `<path d="M98,74 Q120,50 142,74 Q120,86 98,74 Z" fill="${tipColor}" opacity="0.95"/>`;
+      } else if (accentType === 'chrome') {
+        accent = `<ellipse cx="114" cy="95" rx="7" ry="26" fill="#FFFFFF" opacity="0.45" transform="rotate(-8 114 95)"/><circle cx="132" cy="74" r="3" fill="#FFFFFF" opacity="0.8"/>`;
+      } else if (accentType === 'floral') {
+        accent = `<g transform="translate(120,105)"><circle cx="0" cy="-8" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="8" cy="-2" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="5" cy="7" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="-5" cy="7" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="-8" cy="-2" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="0" cy="0" r="3.5" fill="#B8936C"/></g>`;
+      } else {
+        accent = `<path d="M108,76 Q116,66 124,76" stroke="#FFFFFF" stroke-width="2.5" fill="none" opacity="0.55" stroke-linecap="round"/>`;
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="240" height="240" fill="url(#g)"/><circle cx="120" cy="115" r="76" fill="#FFFFFF" opacity="0.3"/><path d="M88,240 L88,125 Q88,92 120,92 Q152,92 152,125 L152,240 Z" fill="#EBC8B6"/><path d="M97,138 L97,86 Q97,50 120,50 Q143,50 143,86 L143,138 Q120,150 97,138 Z" fill="${nailColor}" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.6"/>${accent}<text x="120" y="218" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#2C221E" opacity="0.75">${label}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function buildDefaultConfig() {
+      return {
+        salonName: 'Atelier Velvet Nails',
+        salonSubtitle: 'Boutique Nail Studio • Mauritius',
+        whatsappNumber: '23057029763',
+        adminPin: '1234',
+        bufferMinutes: 10,
+        openHour: 9,
+        closeHour: 18,
+        services: [
+          {
+            id: 's1',
+            category: 'catGel',
+            nameEn: 'Classic Gel Manicure',
+            nameFr: 'Manucure Gel Classique',
+            descEn: 'Cuticle care, shaping & long-wear glossy gel polish.',
+            descFr: 'Soin des cuticules, limage et vernis semi-permanent.',
+            duration: 45,
+            price: 600,
+            photos: [
+              makeNailSvg('#F6ECE8', '#E8D5CE', '#EFC7C0', '#FFFFFF', 'french', 'Classic French'),
+              makeNailSvg('#F5EFEA', '#E6D8CC', '#DFB6B2', '#FFFFFF', 'chrome', 'Rose Gloss'),
+            ],
+          },
+          {
+            id: 's2',
+            category: 'catGel',
+            nameEn: 'BIAB / Builder Gel Overlay',
+            nameFr: 'Gainage BIAB / Gel Constructeur',
+            descEn: 'Strengthening builder gel overlay for natural nails.',
+            descFr: 'Renfort en gel constructeur pour ongles naturels.',
+            duration: 60,
+            price: 950,
+            photos: [
+              makeNailSvg('#F7F1EC', '#E7D8CE', '#F2DFD7', '#FFFFFF', 'minimal', 'Milky BIAB'),
+              makeNailSvg('#F3E8E5', '#E3CEC9', '#E5C1BD', '#FFFFFF', 'chrome', 'Soft Nude'),
+            ],
+          },
+          {
+            id: 's3',
+            category: 'catExt',
+            nameEn: 'Gel-X / Acrylic Full Set',
+            nameFr: 'Extensions Gel-X / Acrylique',
+            descEn: 'Custom length & almond/coffin shape with gel color.',
+            descFr: 'Extensions complètes sur mesure avec couleur gel.',
+            duration: 90,
+            price: 1400,
+            photos: [
+              makeNailSvg('#F5EAE6', '#E4CFC8', '#F4D5DC', '#FFFFFF', 'chrome', 'Almond Glaze'),
+            ],
+          },
+          {
+            id: 's4',
+            category: 'catArt',
+            nameEn: 'Nail Art / Chrome Add-on',
+            nameFr: 'Option Nail Art / Chrome',
+            descEn: 'Pearl chrome glaze, French tips or delicate hand-painted art.',
+            descFr: 'Effet chrome perlé, French ou motifs peints à la main.',
+            duration: 20,
+            price: 250,
+            photos: [
+              makeNailSvg('#F6EFEA', '#E6D5CC', '#F5D6DF', '#FFFFFF', 'floral', 'Floral Accent'),
+            ],
+          },
+          {
+            id: 's5',
+            category: 'catPedi',
+            nameEn: 'Spa Gel Pedicure',
+            nameFr: 'Pédicure Gel Spa',
+            descEn: 'Warm soak, gentle exfoliation, cuticle care & gel polish.',
+            descFr: 'Bain tiède, gommage doux, soin des cuticules et gel.',
+            duration: 60,
+            price: 850,
+            photos: [
+              makeNailSvg('#F5E8E8', '#E5CDCD', '#B85D69', '#FFFFFF', 'minimal', 'Velvet Berry'),
+            ],
+          },
+        ],
+        blockedDates: {},
+        clientNotes: {},
+      };
+    }
+
+    // =========================================================
+    // 3. BILINGUAL DICTIONARY (EN / FR)
+    // =========================================================
+    const I18N = {
+      en: {
+        liveSync: 'Live Sync',
+        localMode: 'Local Mode',
+        toClientPreview: 'Client Preview',
+        toStudioManager: 'Studio Manager',
+        lockBtn: 'Lock',
+        hoursBanner: (o, c, buf) => `Open ${String(o).padStart(2,'0')}:00 – ${String(c).padStart(2,'0')}:00 • ${buf} min turnaround`,
+        depositBanner: 'Select your services, pick an open slot & confirm via WhatsApp.',
+        stepServices: '1. Select Services',
+        servicesCount: (n) => `${n} ${n === 1 ? 'service' : 'services'}`,
+        catAll: 'All', catGel: 'Gel & BIAB', catExt: 'Extensions', catArt: 'Nail Art', catPedi: 'Pedicure',
+        stepDate: '2. Choose Date',
+        calBooked: 'Bookings', calBlocked: 'Blocked',
+        dateBlockedToast: 'This date is unavailable',
+        stepTime: '3. Choose Time',
+        selectServiceFirst: 'Select at least one service above to see available times.',
+        dateBlockedNotice: 'This date is blocked and unavailable for bookings.',
+        noSlotsAvailable: 'No available time slots fit this duration on this date. Please try another day.',
+        availLegend: 'Available', takenLegend: 'Taken',
+        stepDetails: '4. Your Details',
+        clientName: 'Full Name *', clientNamePh: 'e.g., Chloe Laurent',
+        clientPhone: 'WhatsApp / Phone Number *',
+        paymentMethod: 'Payment Method',
+        clientNotes: 'Notes / Nail Shape (optional)', clientNotesPh: 'e.g., Short almond, milky white',
+        liveSummary: 'Booking Summary', liveTotal: 'Total',
+        confirmBooking: 'Confirm Booking',
+        barDur: (m) => `${m} min total`, barJump: 'Pick Time ↓',
+
+        // PIN Modal
+        pinTitle: 'Studio Manager PIN',
+        pinSubtitle: 'Enter your 4-digit owner PIN to continue',
+        pinWrong: 'Incorrect PIN. Try again.',
+
+        // Confirm Modal
+        cmTitle: 'Booking Confirmed!',
+        cmSubtitle: 'Saved live to the studio schedule. Send on WhatsApp to finalize:',
+        sendWa: 'Send on WhatsApp', copyMsg: 'Copy Message',
+
+        // Manager
+        kpiActive: 'Active', kpiPaid: 'Paid (Rs)', kpiPending: 'Pending (Rs)',
+        mtabSchedule: 'Schedule', mtabBlocked: 'Blocked Dates', mtabClients: 'Clients & Notes', mtabSettings: 'Settings & Services',
+        todayBtn: 'Today', allUpcomingBtn: 'All Upcoming',
+        addWalkin: '+ Add Walk-in', cancelAll: 'Cancel All',
+        noAppts: 'No appointments for this view.',
+        finishedEarly: 'Finished Early', reminderBtn: 'WhatsApp Reminder', cancelBtn: 'Cancel',
+        payUnpaid: 'Unpaid', payDeposit: 'Deposit Paid', payPaid: 'Paid in Full',
+        statusActive: 'Active', statusCompleted: 'Completed', statusCancelled: 'Cancelled',
+
+        // Finished Early & Notify Next
+        etTitle: 'Finished Early', etSubtitle: (n, e) => `${n} (scheduled end: ${e})`,
+        etNow: 'Now', et15: '15m early', et30: '30m early',
+        etTimeLbl: 'Actual Finish Time', etConfirm: 'Update & Check Next Client',
+        nnTitle: 'Notify Next Client', nnSubtitle: 'Slot freed earlier — invite her to come sooner',
+        nnOrigTime: (t) => `Booked: ${t}`, nnSend: 'Send on WhatsApp',
+        noNextClient: 'Completed! No more active clients scheduled today.',
+
+        // Cancel All
+        caTitle: 'Cancel Appointments', caSubtitle: 'Freed slots become available immediately',
+        caOptDate: 'Cancel all for a specific date', caOptAll: 'Cancel ALL active appointments',
+        caCount: (n) => `${n} active`, caExecute: 'Confirm Cancellation',
+        caNone: 'No active appointments found to cancel.',
+        caDone: (n) => `${n} appointment(s) cancelled. Notify affected clients via WhatsApp:`,
+        caNotifyBtn: 'Send Apology', caFinish: 'Done',
+
+        // Blocked Dates
+        blkTitle: 'Block Dates / Availability', blkDesc: 'Tap any date to block or unblock it on the client calendar.',
+        blkChips: ['Fully Booked', 'Day Off', 'Holiday'], blkReasonPh: 'Optional reason...',
+        blkBlock: 'Block This Date', blkUnblock: 'Unblock This Date',
+        blkStatusBlocked: 'Blocked', blkStatusOpen: 'Open',
+        blkList: 'Blocked Dates', blkEmpty: 'No dates currently blocked.', blkUnblockShort: 'Unblock',
+
+        // Clients
+        cliAdd: 'Add / Update Client Note', cliNamePh: 'Client Name', cliNotesPh: 'Shape, favorite shades, allergies...',
+        cliSave: '+ Save Client Note', cliEmpty: 'No clients yet.',
+
+        // Settings
+        shareLinks: 'Share Links', copyClientLink: 'Copy Client Link', copyAdminLink: 'Copy Admin Link',
+        cfgStudio: 'Salon & Schedule Settings', cfgName: 'Salon Name', cfgSub: 'Subtitle',
+        cfgWa: 'WhatsApp Number', cfgPin: 'Admin PIN (4 digits)', cfgOpen: 'Open Hr', cfgClose: 'Close Hr', cfgBuf: 'Buffer',
+        saveCfg: 'Save Settings', addSrv: 'Add New Service', addSrvBtn: '+ Add Service',
+        mgrSrvs: 'Services & Preview Photos', uploadPhotos: '+ Upload Photos', addUrlPh: 'Or paste image URL...', addUrl: 'Add', delSrv: 'Delete',
+
+        // Walk-in
+        wiTitle: 'Add Walk-in Booking', wiName: 'Name *', wiPhone: 'Phone *', wiDate: 'Date', wiTime: 'Start Time',
+        wiSrv: 'Service', wiPay: 'Payment', wiStatus: 'Status', wiSave: 'Save Booking',
+
+        // Toasts
+        errSrv: 'Please select at least one service', errTime: 'Please choose an available time slot',
+        errDetails: 'Please enter your name and phone number', toastCopied: 'Copied to clipboard!',
+        toastSaved: 'Saved & synced!', toastPhoto: 'Photo added!', toastUnlocked: 'Studio Manager unlocked',
+
+        // WhatsApp Messages
+        waBooking: (salon, srvs, dateStr, start, end, dur, total, pay, name, phone, notes) =>
+          `*New Appointment — ${salon}*\n------------------------\n${srvs}\n------------------------\nDate: *${dateStr}*\nTime: *${start} – ${end}* (${dur} min)\n*Total: Rs ${total}*\nPayment: ${pay}\n\nClient: ${name}\nPhone: ${phone}${notes ? `\nNotes: ${notes}` : ''}`,
+        waReminder: (name, salon, dateStr, time) =>
+          `Hi ${name}! Friendly reminder of your nail appointment at ${salon} on ${dateStr} at ${time}. See you soon!`,
+        waEarly: (name, salon, actualEnd, origTime) =>
+          `Hi ${name}! Good news from ${salon} — my previous appointment finished early, so the slot is free from ${actualEnd}. Feel free to come earlier if it suits you, or keep your original ${origTime} time. Just let me know!`,
+        waCancel: (name, salon, dateStr, time) =>
+          `Hi ${name}, sincere apologies from ${salon}. Unfortunately we have to cancel your appointment on ${dateStr} at ${time}. Please reply whenever you're ready and we'll gladly reschedule you.`,
+
+        weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        locale: 'en-GB',
+      },
+      fr: {
+        liveSync: 'Synchro Live',
+        localMode: 'Mode Local',
+        toClientPreview: 'Aperçu Client',
+        toStudioManager: 'Gestion Studio',
+        lockBtn: 'Verrouiller',
+        hoursBanner: (o, c, buf) => `Ouvert ${String(o).padStart(2,'0')}h00 – ${String(c).padStart(2,'0')}h00 • ${buf} min de battement`,
+        depositBanner: 'Choisissez vos prestations, un créneau libre et confirmez sur WhatsApp.',
+        stepServices: '1. Choisir vos prestations',
+        servicesCount: (n) => `${n} ${n === 1 ? 'prestation' : 'prestations'}`,
+        catAll: 'Tout', catGel: 'Gel & BIAB', catExt: 'Extensions', catArt: 'Nail Art', catPedi: 'Pédicure',
+        stepDate: '2. Choisir la date',
+        calBooked: 'RDV', calBlocked: 'Bloqué',
+        dateBlockedToast: 'Cette date est indisponible',
+        stepTime: '3. Choisir l’horaire',
+        selectServiceFirst: 'Sélectionnez au moins une prestation pour voir les créneaux.',
+        dateBlockedNotice: 'Cette date est bloquée et indisponible à la réservation.',
+        noSlotsAvailable: 'Aucun créneau disponible pour cette durée à cette date. Essayez un autre jour.',
+        availLegend: 'Disponible', takenLegend: 'Pris',
+        stepDetails: '4. Vos coordonnées',
+        clientName: 'Nom complet *', clientNamePh: 'ex. Chloé Laurent',
+        clientPhone: 'Téléphone WhatsApp *',
+        paymentMethod: 'Mode de paiement',
+        clientNotes: 'Notes / Forme d’ongles (optionnel)', clientNotesPh: 'ex. Amande courte, blanc laiteux',
+        liveSummary: 'Récapitulatif', liveTotal: 'Total',
+        confirmBooking: 'Confirmer le rendez-vous',
+        barDur: (m) => `${m} min au total`, barJump: 'Choisir l’heure ↓',
+
+        pinTitle: 'Code PIN Gestion Studio',
+        pinSubtitle: 'Entrez votre code PIN à 4 chiffres',
+        pinWrong: 'Code PIN incorrect. Réessayez.',
+
+        cmTitle: 'Rendez-vous confirmé !',
+        cmSubtitle: 'Enregistré en direct sur le planning. Envoyez sur WhatsApp :',
+        sendWa: 'Envoyer sur WhatsApp', copyMsg: 'Copier le message',
+
+        kpiActive: 'Actifs', kpiPaid: 'Payé (Rs)', kpiPending: 'En attente',
+        mtabSchedule: 'Planning', mtabBlocked: 'Dates bloquées', mtabClients: 'Clientes & Notes', mtabSettings: 'Paramètres & Tarifs',
+        todayBtn: "Aujourd'hui", allUpcomingBtn: 'Tous à venir',
+        addWalkin: '+ Sur place', cancelAll: 'Tout annuler',
+        noAppts: 'Aucun rendez-vous pour cette vue.',
+        finishedEarly: 'Terminé plus tôt', reminderBtn: 'Rappel WhatsApp', cancelBtn: 'Annuler',
+        payUnpaid: 'Non payé', payDeposit: 'Acompte payé', payPaid: 'Payé en totalité',
+        statusActive: 'Actif', statusCompleted: 'Terminé', statusCancelled: 'Annulé',
+
+        etTitle: 'Terminé plus tôt', etSubtitle: (n, e) => `${n} (fin prévue : ${e})`,
+        etNow: 'Maintenant', et15: '15m tôt', et30: '30m tôt',
+        etTimeLbl: 'Heure réelle de fin', etConfirm: 'Mettre à jour & vérifier suivante',
+        nnTitle: 'Prévenir la cliente suivante', nnSubtitle: 'Créneau libéré plus tôt — proposez-lui de venir avant',
+        nnOrigTime: (t) => `Prévu : ${t}`, nnSend: 'Envoyer sur WhatsApp',
+        noNextClient: 'Terminé ! Aucune autre cliente prévue aujourd’hui.',
+
+        caTitle: 'Annuler des rendez-vous', caSubtitle: 'Les créneaux libérés redeviennent disponibles',
+        caOptDate: 'Annuler tous les RDV d’une date', caOptAll: 'Annuler TOUS les RDV actifs',
+        caCount: (n) => `${n} actif(s)`, caExecute: 'Confirmer l’annulation',
+        caNone: 'Aucun rendez-vous actif à annuler.',
+        caDone: (n) => `${n} rendez-vous annulé(s). Prévenez les clientes sur WhatsApp :`,
+        caNotifyBtn: 'Envoyer un message', caFinish: 'Fermer',
+
+        blkTitle: 'Bloquer des dates', blkDesc: 'Touchez une date pour la bloquer ou débloquer sur le calendrier client.',
+        blkChips: ['Complet', 'Jour de congé', 'Jour férié'], blkReasonPh: 'Motif optionnel...',
+        blkBlock: 'Bloquer cette date', blkUnblock: 'Débloquer cette date',
+        blkStatusBlocked: 'Bloquée', blkStatusOpen: 'Ouverte',
+        blkList: 'Dates bloquées', blkEmpty: 'Aucune date bloquée.', blkUnblockShort: 'Débloquer',
+
+        cliAdd: 'Ajouter / Modifier une fiche cliente', cliNamePh: 'Nom de la cliente', cliNotesPh: 'Forme, teintes préférées, allergies...',
+        cliSave: '+ Enregistrer la fiche', cliEmpty: 'Aucune cliente pour le moment.',
+
+        shareLinks: 'Liens de partage', copyClientLink: 'Copier lien Client', copyAdminLink: 'Copier lien Admin',
+        cfgStudio: 'Paramètres du studio', cfgName: 'Nom du salon', cfgSub: 'Sous-titre',
+        cfgWa: 'Numéro WhatsApp', cfgPin: 'Code PIN Admin (4 chiffres)', cfgOpen: 'Ouverture (h)', cfgClose: 'Fermeture (h)', cfgBuf: 'Battement',
+        saveCfg: 'Enregistrer les paramètres', addSrv: 'Ajouter une prestation', addSrvBtn: '+ Ajouter',
+        mgrSrvs: 'Prestations & Photos d’aperçu', uploadPhotos: '+ Importer photos', addUrlPh: 'Ou coller une URL...', addUrl: 'Ajouter', delSrv: 'Supprimer',
+
+        wiTitle: 'Ajouter un RDV sur place', wiName: 'Nom *', wiPhone: 'Téléphone *', wiDate: 'Date', wiTime: 'Heure début',
+        wiSrv: 'Prestation', wiPay: 'Paiement', wiStatus: 'Statut', wiSave: 'Enregistrer le RDV',
+
+        errSrv: 'Veuillez choisir au moins une prestation', errTime: 'Veuillez choisir un créneau disponible',
+        errDetails: 'Veuillez indiquer votre nom et téléphone', toastCopied: 'Copié !',
+        toastSaved: 'Enregistré et synchronisé !', toastPhoto: 'Photo ajoutée !', toastUnlocked: 'Gestion Studio déverrouillée',
+
+        waBooking: (salon, srvs, dateStr, start, end, dur, total, pay, name, phone, notes) =>
+          `*Nouveau Rendez-vous — ${salon}*\n------------------------\n${srvs}\n------------------------\nDate : *${dateStr}*\nHoraire : *${start} – ${end}* (${dur} min)\n*Total : Rs ${total}*\nPaiement : ${pay}\n\nCliente : ${name}\nTéléphone : ${phone}${notes ? `\nNotes : ${notes}` : ''}`,
+        waReminder: (name, salon, dateStr, time) =>
+          `Bonjour ${name} ! Petit rappel de votre rendez-vous ongles chez ${salon} le ${dateStr} à ${time}. À très vite !`,
+        waEarly: (name, salon, actualEnd, origTime) =>
+          `Bonjour ${name} ! Bonne nouvelle de ${salon} — mon rendez-vous précédent s’est terminé plus tôt, le créneau est libre dès ${actualEnd}. Vous pouvez venir plus tôt si cela vous arrange, ou garder votre horaire de ${origTime}. Dites-moi !`,
+        waCancel: (name, salon, dateStr, time) =>
+          `Bonjour ${name}, toutes nos excuses de la part de ${salon}. Nous devons malheureusement annuler votre rendez-vous du ${dateStr} à ${time}. Répondez-nous dès que possible pour reprogrammer.`,
+
+        weekdays: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+        locale: 'fr-FR',
+      }
+    };
+
+    // =========================================================
+    // 4. STATE & LOCAL FALLBACK
+    // =========================================================
+    const LS_CFG = 'avn_live_cfg_v1';
+    const LS_APPTS = 'avn_live_appts_v1';
+    const LS_LANG = 'avn_live_lang_v1';
+    const SS_ADMIN = 'avn_admin_unlocked_v1';
+
+    function getTodayISO(offset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadLS(k, fb) {
+      try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; }
+    }
+    function saveLS(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    }
+
+    const todayISO = getTodayISO(0);
+    const nowDate = new Date();
+
+    const state = {
+      lang: loadLS(LS_LANG, 'en'),
+      syncLive: false,
+      isAdminUnlocked: sessionStorage.getItem(SS_ADMIN) === '1',
+      activeView: 'client', // 'client' | 'manager'
+      managerTab: 'schedule',
+
+      config: loadLS(LS_CFG, buildDefaultConfig()),
+      appointments: loadLS(LS_APPTS, []),
+
+      // Client flow
+      activeCat: 'catAll',
+      selectedServiceIds: [],
+      calYear: nowDate.getFullYear(),
+      calMonth: nowDate.getMonth(),
+      selectedDate: todayISO,
+      selectedTime: '',
+      paymentMethod: 'MCB Juice',
+
+      // Manager flow
+      mgrFilter: 'today', // 'today' | 'all' | 'date'
+      mgrDate: todayISO,
+      blkYear: nowDate.getFullYear(),
+      blkMonth: nowDate.getMonth(),
+      blkSelDate: getTodayISO(1),
+
+      // Modals
+      pinBuffer: '',
+      earlyTargetId: null,
+      notifyTargetId: null,
+      lbPhotos: [],
+      lbIdx: 0,
+      lbTitle: '',
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const t = () => I18N[state.lang];
+
+    // =========================================================
+    // 5. FIRESTORE SYNC & PERSISTENCE LAYER
+    // =========================================================
+    function setSyncStatus(isLive) {
+      state.syncLive = isLive;
+      const dot = $('sync-dot');
+      const lbl = $('sync-label');
+      if (dot && lbl) {
+        dot.className = `w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-400' : 'bg-amber-400'}`;
+        lbl.textContent = isLive ? t().liveSync : t().localMode;
+      }
+    }
+
+    async function saveConfigToCloud(newConfig) {
+      state.config = newConfig;
+      saveLS(LS_CFG, newConfig);
+      if (db) {
+        try {
+          await setDoc(doc(db, 'salon_config', 'main'), newConfig);
+          setSyncStatus(true);
+        } catch (err) {
+          console.warn('Firestore config save failed:', err);
+          setSyncStatus(false);
+        }
+      }
+    }
+
+    async function saveAppointmentToCloud(appt) {
+      const idx = state.appointments.findIndex((a) => a.id === appt.id);
+      if (idx >= 0) state.appointments[idx] = appt;
+      else state.appointments.push(appt);
+      saveLS(LS_APPTS, state.appointments);
+
+      if (db) {
+        try {
+          await setDoc(doc(db, 'appointments', appt.id), appt);
+          setSyncStatus(true);
+        } catch (err) {
+          console.warn('Firestore appointment save failed:', err);
+          setSyncStatus(false);
+        }
+      }
+    }
+
+    async function updateAppointmentInCloud(id, patch) {
+      const appt = state.appointments.find((a) => a.id === id);
+      if (appt) Object.assign(appt, patch);
+      saveLS(LS_APPTS, state.appointments);
+
+      if (db) {
+        try {
+          await updateDoc(doc(db, 'appointments', id), patch);
+          setSyncStatus(true);
+        } catch (err) {
+          console.warn('Firestore appointment update failed:', err);
+          setSyncStatus(false);
+        }
+      }
+    }
+
+    async function initFirebaseSync() {
+      if (!db) {
+        setSyncStatus(false);
+        return;
+      }
+      try {
+        const cfgRef = doc(db, 'salon_config', 'main');
+        const snap = await getDoc(cfgRef);
+        if (!snap.exists()) {
+          await setDoc(cfgRef, buildDefaultConfig());
+        }
+
+        // Real-time listener for salon_config/main
+        onSnapshot(
+          cfgRef,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              state.config = { ...buildDefaultConfig(), ...docSnap.data() };
+              saveLS(LS_CFG, state.config);
+              setSyncStatus(true);
+              renderAll();
+            }
+          },
+          () => setSyncStatus(false)
+        );
+
+        // Real-time listener for appointments collection
+        onSnapshot(
+          collection(db, 'appointments'),
+          (querySnap) => {
+            const list = [];
+            querySnap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            state.appointments = list;
+            saveLS(LS_APPTS, list);
+            setSyncStatus(true);
+            renderAll();
+          },
+          () => setSyncStatus(false)
+        );
+      } catch (err) {
+        console.warn('Firestore sync error:', err);
+        setSyncStatus(false);
+      }
+    }
+
+    // =========================================================
+    // 6. HELPERS (TIME, FORMAT, CANVAS COMPRESSION, CLIPBOARD)
+    // =========================================================
+    function toMins(hhmm) {
+      const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+      return h * 60 + m;
+    }
+    function toHHMM(mins) {
+      return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    }
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString(t().locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+    function cleanPhone(p) {
+      return String(p || '').replace(/\D/g, '');
+    }
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function srvName(s) {
+      return state.lang === 'fr' ? (s.nameFr || s.nameEn) : s.nameEn;
+    }
+    function srvDesc(s) {
+      return state.lang === 'fr' ? (s.descFr || s.descEn) : s.descEn;
+    }
+    function isBlocked(iso) {
+      return Boolean(state.config.blockedDates && Object.prototype.hasOwnProperty.call(state.config.blockedDates, iso));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      $('toast-msg').textContent = msg;
+      $('toast').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 2500);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(t().toastCopied);
+      } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function compressPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxW = 380;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function computeTimeSlots(dateStr, totalDur) {
+      if (isBlocked(dateStr)) return [];
+      const openMin = Number(state.config.openHour || 9) * 60;
+      const closeMin = Number(state.config.closeHour || 18) * 60;
+      const buf = Number(state.config.bufferMinutes || 10);
+
+      const dayActive = state.appointments.filter((a) => a.date === dateStr && a.status === 'active');
+      const slots = [];
+      for (let m = openMin; m < closeMin; m += 15) {
+        const endMin = m + totalDur;
+        let available = endMin <= closeMin;
+        if (available) {
+          for (const a of dayActive) {
+            const aStart = toMins(a.startTime);
+            const aEnd = toMins(a.endTime);
+            if (m < aEnd + buf && endMin + buf > aStart) {
+              available = false;
+              break;
+            }
+          }
+        }
+        slots.push({ startStr: toHHMM(m), endStr: toHHMM(endMin), available });
+      }
+      return slots;
+    }
+
+    // =========================================================
+    // 7. PIN LOCK & ADMIN ACCESS
+    // =========================================================
+    function openPinModal() {
+      state.pinBuffer = '';
+      $('pin-title').textContent = t().pinTitle;
+      $('pin-subtitle').textContent = t().pinSubtitle;
+      $('pin-error').classList.add('hidden');
+      updatePinDots();
+      $('pin-modal').classList.remove('hidden');
+    }
+
+    function updatePinDots() {
+      const dots = $('pin-dots').children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < state.pinBuffer.length
+          ? 'w-3.5 h-3.5 rounded-full bg-espresso border-2 border-espresso transition-all scale-110'
+          : 'w-3.5 h-3.5 rounded-full border-2 border-espresso/30 transition-all';
+      }
+    }
+
+    function handlePinDigit(d) {
+      if (state.pinBuffer.length >= 4) return;
+      state.pinBuffer += d;
+      $('pin-error').classList.add('hidden');
+      updatePinDots();
+      if (state.pinBuffer.length === 4) {
+        const expected = String(state.config.adminPin || '1234');
+        if (state.pinBuffer === expected) {
+          state.isAdminUnlocked = true;
+          sessionStorage.setItem(SS_ADMIN, '1');
+          state.activeView = 'manager';
+          $('pin-modal').classList.add('hidden');
+          showToast(t().toastUnlocked);
+          renderAll();
+        } else {
+          $('pin-error').textContent = t().pinWrong;
+          $('pin-error').classList.remove('hidden');
+          setTimeout(() => {
+            state.pinBuffer = '';
+            updatePinDots();
+          }, 400);
+        }
+      }
+    }
+
+    // =========================================================
+    // 8. RENDERING FUNCTIONS
+    // =========================================================
+    function renderHeader() {
+      const dict = t();
+      $('header-salon-name').textContent = state.config.salonName;
+      $('header-salon-subtitle').textContent = state.config.salonSubtitle;
+      const w = state.config.salonName.trim().split(/\s+/);
+      $('salon-monogram').textContent = w.length >= 2 ? (w[0][0] + w[1][0]).toUpperCase() : w[0].slice(0, 2).toUpperCase();
+
+      const act = 'bg-white text-espresso shadow-xs';
+      const idl = 'text-stone-500';
+      $('lang-en-btn').className = `tap px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${state.lang === 'en' ? act : idl}`;
+      $('lang-fr-btn').className = `tap px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${state.lang === 'fr' ? act : idl}`;
+
+      if (state.isAdminUnlocked) {
+        $('admin-top-bar').classList.remove('hidden');
+        $('admin-toggle-view-btn').textContent = state.activeView === 'manager' ? dict.toClientPreview : dict.toStudioManager;
+        $('admin-lock-btn').textContent = dict.lockBtn;
+        setSyncStatus(state.syncLive);
+      } else {
+        $('admin-top-bar').classList.add('hidden');
+        state.activeView = 'client';
+      }
+
+      $('client-view').classList.toggle('hidden', state.activeView !== 'client');
+      $('manager-view').classList.toggle('hidden', state.activeView !== 'manager');
+    }
+
+    function renderClientView() {
+      const dict = t();
+      $('banner-hours-text').textContent = dict.hoursBanner(state.config.openHour, state.config.closeHour, state.config.bufferMinutes);
+      $('banner-deposit-text').textContent = dict.depositBanner;
+
+      // Step 1: Services
+      $('lbl-step-services').textContent = dict.stepServices;
+      const cats = ['catAll', 'catGel', 'catExt', 'catArt', 'catPedi'];
+      $('service-cat-pills').innerHTML = cats.map((c) => `
+        <button type="button" data-cat="${c}" class="tap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+          state.activeCat === c ? 'bg-espresso text-alabaster border-espresso' : 'bg-white text-stone-600 border-roseNude'
+        }">${dict[c]}</button>
+      `).join('');
+
+      const list = state.activeCat === 'catAll'
+        ? state.config.services
+        : state.config.services.filter((s) => s.category === state.activeCat);
+
+      $('lbl-services-count').textContent = dict.servicesCount(list.length);
+      $('client-services-list').innerHTML = list.map((s) => {
+        const sel = state.selectedServiceIds.includes(s.id);
+        const photos = s.photos || [];
+        const strip = photos.length > 0 ? `
+          <div class="mt-3 pt-2.5 border-t border-roseNude/50 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${photos.map((src, idx) => `
+              <button type="button" data-lb-srv="${s.id}" data-lb-idx="${idx}" class="tap shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-roseNude bg-alabaster">
+                <img src="${src}" alt="${esc(srvName(s))}" class="w-full h-full object-cover" />
+              </button>
+            `).join('')}
+          </div>
+        ` : '';
+        return `
+          <div data-toggle-srv="${s.id}" class="tap cursor-pointer bg-white rounded-2xl p-3.5 border transition-all ${
+            sel ? 'border-goldMuted ring-1 ring-goldMuted/40 bg-[#FFFDFB]' : 'border-roseNude/80'
+          }">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-bold text-espresso">${esc(srvName(s))}</h3>
+                <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">${esc(srvDesc(s))}</p>
+                <div class="mt-2 flex items-center gap-2.5 text-xs">
+                  <span class="font-extrabold text-goldDark">Rs ${s.price}</span>
+                  <span class="text-roseNude">•</span>
+                  <span class="font-semibold text-stone-500">${s.duration} min</span>
+                </div>
+              </div>
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center border shrink-0 mt-0.5 ${
+                sel ? 'bg-espresso border-espresso text-alabaster' : 'bg-alabaster border-roseNude text-stone-400'
+              }">${sel ? '✓' : '+'}</span>
+            </div>
+            ${strip}
+          </div>
+        `;
+      }).join('');
+
+      // Step 2: Calendar
+      $('lbl-step-date').textContent = dict.stepDate;
+      $('lbl-cal-booked').textContent = dict.calBooked;
+      $('lbl-cal-blocked').textContent = dict.calBlocked;
+      renderClientCalendar();
+
+      // Step 3: Time Slots
+      $('lbl-step-time').textContent = dict.stepTime;
+      renderClientTimeSlots();
+
+      // Step 4: Details
+      $('lbl-step-details').textContent = dict.stepDetails;
+      $('lbl-client-name').textContent = dict.clientName;
+      $('inp-client-name').placeholder = dict.clientNamePh;
+      $('lbl-client-phone').textContent = dict.clientPhone;
+      $('lbl-payment-method').textContent = dict.paymentMethod;
+      $('lbl-client-notes').textContent = dict.clientNotes;
+      $('inp-client-notes').placeholder = dict.clientNotesPh;
+      $('confirm-booking-btn').textContent = dict.confirmBooking;
+
+      $('client-payment-pills').innerHTML = ['MCB Juice', 'Cash', 'Blink'].map((m) => `
+        <button type="button" data-pay="${m}" class="tap py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
+          state.paymentMethod === m ? 'bg-espresso text-alabaster border-espresso' : 'bg-alabaster border-roseNude text-stone-600'
+        }">${m}</button>
+      `).join('');
+
+      renderLiveSummary();
+
+      // Floating Bar
+      const selSrvs = state.config.services.filter((s) => state.selectedServiceIds.includes(s.id));
+      if (selSrvs.length > 0 && state.activeView === 'client') {
+        const dur = selSrvs.reduce((a, b) => a + Number(b.duration), 0);
+        const prc = selSrvs.reduce((a, b) => a + Number(b.price), 0);
+        $('bar-count').textContent = selSrvs.length;
+        $('bar-duration').textContent = dict.barDur(dur);
+        $('bar-price').textContent = `Rs ${prc}`;
+        $('bar-jump-btn').textContent = dict.barJump;
+        $('client-floating-bar').classList.remove('hidden');
+      } else {
+        $('client-floating-bar').classList.add('hidden');
+      }
+    }
+
+    function renderClientCalendar() {
+      const dict = t();
+      const y = state.calYear, m = state.calMonth;
+      const first = new Date(y, m, 1);
+      $('cal-month-label').textContent = first.toLocaleDateString(dict.locale, { month: 'long', year: 'numeric' });
+      $('cal-weekdays').innerHTML = dict.weekdays.map((d) => `<span class="text-[11px] font-bold text-stone-400 py-1">${d}</span>`).join('');
+
+      const offset = (first.getDay() + 6) % 7;
+      const days = new Date(y, m + 1, 0).getDate();
+      const bookedSet = new Set(state.appointments.filter((a) => a.status === 'active').map((a) => a.date));
+
+      let html = '';
+      for (let i = 0; i < offset; i++) html += '<div></div>';
+      for (let d = 1; d <= days; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const past = iso < todayISO;
+        const blk = isBlocked(iso);
+        const sel = iso === state.selectedDate && !blk;
+        const hasBk = bookedSet.has(iso);
+
+        if (past) {
+          html += `<div class="h-10 rounded-xl flex items-center justify-center text-xs text-stone-300">${d}</div>`;
+        } else if (blk) {
+          html += `<button type="button" data-cal-blk="${iso}" title="${esc(state.config.blockedDates[iso])}" class="h-10 rounded-xl flex items-center justify-center text-xs font-semibold bg-stone-100 text-stone-400 line-through border border-stone-200 cursor-not-allowed">${d}</button>`;
+        } else {
+          html += `
+            <button type="button" data-cal-date="${iso}" class="tap h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all ${
+              sel ? 'bg-espresso text-alabaster shadow-sm' : 'hover:bg-roseNude/40 text-espresso'
+            }">
+              <span>${d}</span>
+              ${hasBk ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${sel ? 'bg-goldMuted' : 'bg-goldMuted'}"></span>` : '<span class="w-1.5 h-1.5 mt-0.5"></span>'}
+            </button>
+          `;
+        }
+      }
+      $('cal-days-grid').innerHTML = html;
+    }
+
+    function renderClientTimeSlots() {
+      const dict = t();
+      const selSrvs = state.config.services.filter((s) => state.selectedServiceIds.includes(s.id));
+      const box = $('time-slots-container');
+      const badge = $('selected-time-range-badge');
+
+      if (isBlocked(state.selectedDate)) {
+        state.selectedTime = '';
+        badge.classList.add('hidden');
+        box.innerHTML = `<p class="text-xs font-semibold text-goldDark text-center py-4">${dict.dateBlockedNotice}</p>`;
+        renderLiveSummary();
+        return;
+      }
+
+      if (selSrvs.length === 0) {
+        badge.classList.add('hidden');
+        box.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">${dict.selectServiceFirst}</p>`;
+        renderLiveSummary();
+        return;
+      }
+
+      const dur = selSrvs.reduce((a, b) => a + Number(b.duration), 0);
+      const slots = computeTimeSlots(state.selectedDate, dur);
+      const cur = slots.find((s) => s.startStr === state.selectedTime && s.available);
+
+      if (!cur) {
+        state.selectedTime = '';
+        badge.classList.add('hidden');
+      } else {
+        badge.textContent = `${cur.startStr} – ${cur.endStr}`;
+        badge.classList.remove('hidden');
+      }
+
+      if (!slots.some((s) => s.available)) {
+        box.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">${dict.noSlotsAvailable}</p>`;
+        renderLiveSummary();
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] text-stone-500 pb-2 border-b border-roseNude/60">
+          <span class="font-bold text-espresso">${fmtDate(state.selectedDate)} (${dur} min)</span>
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-espresso"></span>${dict.availLegend}</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-stone-300"></span>${dict.takenLegend}</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-0.5">
+          ${slots.map((sl) => {
+            if (!sl.available) {
+              return `<button type="button" disabled class="py-2 rounded-xl border border-stone-200 bg-stone-100 text-stone-400 text-xs font-semibold line-through cursor-not-allowed">${sl.startStr}</button>`;
+            }
+            const active = state.selectedTime === sl.startStr;
+            return `<button type="button" data-slot="${sl.startStr}" class="tap py-2 rounded-xl border text-xs font-bold transition-all ${
+              active ? 'bg-espresso text-alabaster border-espresso shadow-sm' : 'bg-alabaster text-espresso border-roseNude hover:border-goldMuted'
+            }">${sl.startStr}</button>`;
+          }).join('')}
+        </div>
+      `;
+      renderLiveSummary();
+    }
+
+    function renderLiveSummary() {
+      const selSrvs = state.config.services.filter((s) => state.selectedServiceIds.includes(s.id));
+      if (selSrvs.length === 0) {
+        $('live-summary-box').classList.add('hidden');
+        return;
+      }
+      const dur = selSrvs.reduce((a, b) => a + Number(b.duration), 0);
+      const total = selSrvs.reduce((a, b) => a + Number(b.price), 0);
+      $('lbl-live-summary').textContent = t().liveSummary;
+      $('lbl-live-total').textContent = t().liveTotal;
+      $('live-summary-datetime').textContent = state.selectedTime
+        ? `${fmtDate(state.selectedDate)} • ${state.selectedTime}–${toHHMM(toMins(state.selectedTime) + dur)}`
+        : fmtDate(state.selectedDate);
+      $('live-summary-items').innerHTML = selSrvs.map((s) => `<div class="flex justify-between"><span>${esc(srvName(s))} (${s.duration}m)</span><span class="font-semibold">Rs ${s.price}</span></div>`).join('');
+      $('live-summary-total').textContent = `Rs ${total}`;
+      $('live-summary-box').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // 9. STUDIO MANAGER RENDERING
+    // =========================================================
+    function renderManagerView() {
+      if (!state.isAdminUnlocked) return;
+      const dict = t();
+
+      // KPIs
+      const activeList = state.appointments.filter((a) => a.status === 'active');
+      let paid = 0, pending = 0;
+      state.appointments.forEach((a) => {
+        if (a.status === 'cancelled') return;
+        const tot = Number(a.totalPrice || 0);
+        if (a.paymentStatus === 'paid') paid += tot;
+        else if (a.paymentStatus === 'deposit') {
+          const dep = Math.min(200, tot);
+          paid += dep;
+          pending += Math.max(0, tot - dep);
+        } else {
+          pending += tot;
+        }
+      });
+
+      $('kpi-lbl-active').textContent = dict.kpiActive;
+      $('kpi-lbl-paid').textContent = dict.kpiPaid;
+      $('kpi-lbl-pending').textContent = dict.kpiPending;
+      $('kpi-val-active').textContent = activeList.length;
+      $('kpi-val-paid').textContent = `Rs ${paid.toLocaleString()}`;
+      $('kpi-val-pending').textContent = `Rs ${pending.toLocaleString()}`;
+
+      // Sub-tabs
+      $('mtab-schedule').textContent = dict.mtabSchedule;
+      $('mtab-blocked').textContent = dict.mtabBlocked;
+      $('mtab-clients').textContent = dict.mtabClients;
+      $('mtab-settings').textContent = dict.mtabSettings;
+      document.querySelectorAll('.mtab-btn').forEach((b) => {
+        const act = b.dataset.mtab === state.managerTab;
+        b.className = `mtab-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+          act ? 'bg-espresso text-alabaster shadow-xs' : 'bg-white text-stone-500 border border-roseNude'
+        }`;
+      });
+
+      $('panel-schedule').classList.toggle('hidden', state.managerTab !== 'schedule');
+      $('panel-blocked').classList.toggle('hidden', state.managerTab !== 'blocked');
+      $('panel-clients').classList.toggle('hidden', state.managerTab !== 'clients');
+      $('panel-settings').classList.toggle('hidden', state.managerTab !== 'settings');
+
+      renderMgrSchedule();
+      renderMgrBlocked();
+      renderMgrClients();
+      renderMgrSettings();
+    }
+
+    function renderMgrSchedule() {
+      const dict = t();
+      $('filter-today-btn').textContent = dict.todayBtn;
+      $('filter-all-btn').textContent = dict.allUpcomingBtn;
+      $('filter-date-input').value = state.mgrDate;
+      $('open-walkin-btn').textContent = dict.addWalkin;
+      $('open-cancel-all-btn').textContent = dict.cancelAll;
+
+      const actCls = 'bg-espresso text-alabaster border-espresso';
+      const idlCls = 'bg-alabaster text-stone-600 border-roseNude';
+      $('filter-today-btn').className = `tap px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors ${state.mgrFilter === 'today' ? actCls : idlCls}`;
+      $('filter-all-btn').className = `tap px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors ${state.mgrFilter === 'all' ? actCls : idlCls}`;
+
+      let list = [];
+      if (state.mgrFilter === 'today') {
+        list = state.appointments.filter((a) => a.date === todayISO);
+      } else if (state.mgrFilter === 'all') {
+        list = state.appointments.filter((a) => a.status === 'active');
+      } else {
+        list = state.appointments.filter((a) => a.date === state.mgrDate);
+      }
+      list.sort((a, b) => a.date.localeCompare(b.date) || toMins(a.startTime) - toMins(b.startTime));
+
+      if (list.length === 0) {
+        $('mgr-appointments-list').innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-roseNude/80 text-xs font-semibold text-stone-500">${dict.noAppts}</div>`;
+        return;
+      }
+
+      $('mgr-appointments-list').innerHTML = list.map((a) => {
+        const srvs = (a.services || []).map((s) => srvName(s)).join(' + ');
+        const stLbl = a.status === 'completed' ? dict.statusCompleted : a.status === 'cancelled' ? dict.statusCancelled : dict.statusActive;
+        const stCls = a.status === 'completed' ? 'bg-emerald-100 text-emerald-800' : a.status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-roseNude text-espresso';
+        const pyLbl = a.paymentStatus === 'paid' ? dict.payPaid : a.paymentStatus === 'deposit' ? dict.payDeposit : dict.payUnpaid;
+        const pyCls = a.paymentStatus === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : a.paymentStatus === 'deposit' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-stone-100 text-stone-600 border-stone-200';
+
+        return `
+          <article class="bg-white rounded-2xl p-4 border border-roseNude/80 shadow-xs space-y-3 ${a.status === 'cancelled' ? 'opacity-60' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="text-sm font-extrabold text-espresso truncate">${esc(a.clientName)}</h4>
+                <p class="text-xs font-bold text-goldDark mt-0.5">${fmtDate(a.date)} • ${a.startTime} – ${a.endTime} <span class="font-medium text-stone-400">(${a.duration}m)</span></p>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${stCls}">${stLbl}</span>
+            </div>
+
+            <div class="bg-alabaster rounded-xl p-2.5 text-xs space-y-1">
+              <p class="font-semibold text-espresso">${esc(srvs)}</p>
+              <p class="text-[11px] text-stone-500">${esc(a.clientPhone)}${a.notes ? ` • "${esc(a.notes)}"` : ''}</p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-espresso">Rs ${a.totalPrice} <span class="font-medium text-stone-400">(${esc(a.paymentMethod)})</span></span>
+              <button type="button" data-cycle-pay="${a.id}" class="tap px-2.5 py-1 rounded-lg border text-[11px] font-bold ${pyCls}">${pyLbl} ↻</button>
+            </div>
+
+            <div class="pt-2 border-t border-roseNude/50 space-y-2">
+              ${a.status === 'active' ? `<button type="button" data-early="${a.id}" class="tap w-full py-2.5 px-3 rounded-xl bg-goldMuted hover:bg-goldDark text-white text-xs font-extrabold transition-colors">⚡ ${dict.finishedEarly}</button>` : ''}
+              <div class="flex items-center gap-2">
+                <button type="button" data-remind="${a.id}" class="tap flex-1 py-2 px-2 rounded-xl bg-[#E7F8EE] hover:bg-[#D5F3E2] text-emerald-800 text-[11px] font-bold">${dict.reminderBtn}</button>
+                ${a.status === 'active' ? `<button type="button" data-cancel="${a.id}" class="tap py-2 px-3 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">${dict.cancelBtn}</button>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderMgrBlocked() {
+      const dict = t();
+      $('lbl-blk-title').textContent = dict.blkTitle;
+      $('lbl-blk-desc').textContent = dict.blkDesc;
+      $('lbl-blk-list').textContent = dict.blkList;
+      $('blk-reason-input').placeholder = dict.blkReasonPh;
+
+      const y = state.blkYear, m = state.blkMonth;
+      const first = new Date(y, m, 1);
+      $('blk-month-label').textContent = first.toLocaleDateString(dict.locale, { month: 'long', year: 'numeric' });
+      $('blk-weekdays').innerHTML = dict.weekdays.map((d) => `<span class="text-[10px] font-bold text-stone-400 py-1">${d}</span>`).join('');
+
+      const offset = (first.getDay() + 6) % 7;
+      const days = new Date(y, m + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < offset; i++) html += '<div></div>';
+      for (let d = 1; d <= days; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const past = iso < todayISO;
+        const blk = isBlocked(iso);
+        const sel = iso === state.blkSelDate;
+        if (past) {
+          html += `<div class="h-9 rounded-lg flex items-center justify-center text-xs text-stone-300">${d}</div>`;
+        } else {
+          html += `<button type="button" data-blk-pick="${iso}" class="tap h-9 rounded-lg flex items-center justify-center text-xs font-bold border transition-all ${
+            sel ? 'ring-2 ring-espresso border-espresso ' + (blk ? 'bg-red-100 text-red-700' : 'bg-goldMuted text-white')
+            : blk ? 'bg-red-50 text-red-600 border-red-200 line-through' : 'bg-alabaster text-espresso border-transparent'
+          }">${d}</button>`;
+        }
+      }
+      $('blk-grid').innerHTML = html;
+
+      const selBlk = isBlocked(state.blkSelDate);
+      $('blk-sel-date-lbl').textContent = fmtDate(state.blkSelDate);
+      $('blk-sel-status-pill').textContent = selBlk ? dict.blkStatusBlocked : dict.blkStatusOpen;
+      $('blk-sel-status-pill').className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${selBlk ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}`;
+      $('blk-reason-pills').innerHTML = dict.blkChips.map((c) => `<button type="button" data-blk-chip="${esc(c)}" class="tap px-2.5 py-1 rounded-full bg-alabaster border border-roseNude text-[11px] font-semibold text-stone-600">${esc(c)}</button>`).join('');
+      $('blk-reason-input').value = selBlk ? (state.config.blockedDates[state.blkSelDate] || '') : '';
+      $('blk-toggle-btn').textContent = selBlk ? dict.blkUnblock : dict.blkBlock;
+      $('blk-toggle-btn').className = `tap w-full py-2.5 rounded-xl font-bold text-xs text-white ${selBlk ? 'bg-emerald-600' : 'bg-red-600'}`;
+
+      const entries = Object.entries(state.config.blockedDates || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      $('blk-list-container').innerHTML = entries.length === 0
+        ? `<p class="text-xs text-stone-400 text-center py-3">${dict.blkEmpty}</p>`
+        : entries.map(([iso, reason]) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-alabaster border border-roseNude/70">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-espresso">${fmtDate(iso)} <span class="font-normal text-stone-400">(${iso})</span></p>
+              ${reason ? `<p class="text-[11px] text-stone-500 truncate">${esc(reason)}</p>` : ''}
+            </div>
+            <button type="button" data-unblk="${iso}" class="tap px-2.5 py-1.5 rounded-lg bg-white border border-roseNude text-xs font-bold text-espresso shrink-0">${dict.blkUnblockShort}</button>
+          </div>
+        `).join('');
+    }
+
+    function renderMgrClients() {
+      const dict = t();
+      $('lbl-cli-add').textContent = dict.cliAdd;
+      $('cli-name-inp').placeholder = dict.cliNamePh;
+      $('cli-notes-inp').placeholder = dict.cliNotesPh;
+      $('cli-save-btn').textContent = dict.cliSave;
+
+      // Aggregate clients from appointments + saved clientNotes
+      const map = { ...(state.config.clientNotes || {}) };
+      state.appointments.forEach((a) => {
+        const ph = a.clientPhone || 'Unknown';
+        if (!map[ph]) map[ph] = { name: a.clientName, notes: a.notes || '' };
+      });
+
+      const entries = Object.entries(map);
+      if (entries.length === 0) {
+        $('mgr-clients-list').innerHTML = `<p class="text-xs text-stone-400 text-center py-6 bg-white rounded-2xl border border-roseNude/80">${dict.cliEmpty}</p>`;
+        return;
+      }
+
+      $('mgr-clients-list').innerHTML = entries.map(([phone, info]) => `
+        <div class="bg-white rounded-2xl p-3.5 border border-roseNude/80 shadow-xs space-y-2">
+          <div>
+            <p class="text-sm font-extrabold text-espresso">${esc(info.name)}</p>
+            <p class="text-[11px] text-stone-500">${esc(phone)}</p>
+          </div>
+          <input type="text" value="${esc(info.notes || '')}" data-cli-note-phone="${esc(phone)}" data-cli-note-name="${esc(info.name)}" class="w-full px-3 py-2 rounded-xl bg-alabaster border border-roseNude text-xs text-espresso focus:outline-none focus:border-goldMuted" />
+        </div>
+      `).join('');
+    }
+
+    function renderMgrSettings() {
+      const dict = t();
+      $('lbl-share-links').textContent = dict.shareLinks;
+      $('copy-client-link-btn').textContent = dict.copyClientLink;
+      $('copy-admin-link-btn').textContent = dict.copyAdminLink;
+
+      $('lbl-cfg-studio').textContent = dict.cfgStudio;
+      $('lbl-cfg-name').textContent = dict.cfgName;
+      $('lbl-cfg-sub').textContent = dict.cfgSub;
+      $('lbl-cfg-wa').textContent = dict.cfgWa;
+      $('lbl-cfg-pin').textContent = dict.cfgPin;
+      $('lbl-cfg-open').textContent = dict.cfgOpen;
+      $('lbl-cfg-close').textContent = dict.cfgClose;
+      $('lbl-cfg-buf').textContent = dict.cfgBuf;
+      $('save-cfg-btn').textContent = dict.saveCfg;
+      $('lbl-add-srv').textContent = dict.addSrv;
+      $('add-srv-btn').textContent = dict.addSrvBtn;
+      $('lbl-mgr-srvs').textContent = dict.mgrSrvs;
+
+      $('cfg-name').value = state.config.salonName;
+      $('cfg-sub').value = state.config.salonSubtitle;
+      $('cfg-wa').value = state.config.whatsappNumber;
+      $('cfg-pin').value = state.config.adminPin;
+      $('cfg-open').value = state.config.openHour;
+      $('cfg-close').value = state.config.closeHour;
+      $('cfg-buf').value = String(state.config.bufferMinutes);
+
+      $('mgr-services-list').innerHTML = (state.config.services || []).map((s) => {
+        const photos = s.photos || [];
+        return `
+          <div class="p-3.5 rounded-2xl bg-alabaster border border-roseNude/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-espresso truncate">${esc(srvName(s))}</p>
+              <button type="button" data-del-srv="${s.id}" class="text-[11px] font-bold text-red-500 hover:underline shrink-0">${dict.delSrv}</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-roseNude">
+                <span class="text-[10px] font-bold text-stone-400">Rs</span>
+                <input type="number" value="${s.price}" data-edit-price="${s.id}" class="w-full text-xs font-bold text-espresso focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-roseNude">
+                <input type="number" value="${s.duration}" data-edit-dur="${s.id}" class="w-full text-xs font-bold text-espresso focus:outline-none" />
+                <span class="text-[10px] font-bold text-stone-400">min</span>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-roseNude/60 space-y-2">
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+                ${photos.map((src, idx) => `
+                  <div class="relative shrink-0 w-14 h-14 rounded-xl overflow-hidden border border-roseNude bg-white">
+                    <img src="${src}" alt="Preview" class="w-full h-full object-cover" />
+                    <button type="button" data-del-photo-srv="${s.id}" data-del-photo-idx="${idx}" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-espresso/80 text-white text-[10px] font-bold flex items-center justify-center">×</button>
+                  </div>
+                `).join('')}
+                <label class="tap shrink-0 h-14 px-3 rounded-xl border border-dashed border-goldMuted bg-white text-goldDark text-[11px] font-bold flex items-center justify-center cursor-pointer">
+                  <span>${dict.uploadPhotos}</span>
+                  <input type="file" accept="image/*" multiple data-upload-srv="${s.id}" class="hidden" />
+                </label>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="url" data-url-inp="${s.id}" placeholder="${dict.addUrlPh}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-roseNude text-[11px] focus:outline-none" />
+                <button type="button" data-add-url="${s.id}" class="tap px-2.5 py-1.5 rounded-lg bg-espresso text-alabaster text-[11px] font-bold">${dict.addUrl}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderClientView();
+      renderManagerView();
+    }
+
+    // =========================================================
+    // 10. EVENT LISTENERS
+    // =========================================================
+
+    // Language Switcher
+    $('lang-en-btn').addEventListener('click', () => { state.lang = 'en'; saveLS(LS_LANG, 'en'); renderAll(); });
+    $('lang-fr-btn').addEventListener('click', () => { state.lang = 'fr'; saveLS(LS_LANG, 'fr'); renderAll(); });
+
+    // Secret 5-tap on Salon Brand to trigger Admin PIN
+    let tapCount = 0;
+    let tapTimer = null;
+    $('salon-brand-trigger').addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        if (state.isAdminUnlocked) {
+          state.activeView = state.activeView === 'manager' ? 'client' : 'manager';
+          renderAll();
+        } else {
+          openPinModal();
+        }
+      }
+    });
+
+    // Admin Top Bar
+    $('admin-toggle-view-btn').addEventListener('click', () => {
+      state.activeView = state.activeView === 'manager' ? 'client' : 'manager';
+      renderAll();
+    });
+    $('admin-lock-btn').addEventListener('click', () => {
+      state.isAdminUnlocked = false;
+      sessionStorage.removeItem(SS_ADMIN);
+      state.activeView = 'client';
+      renderAll();
+    });
+
+    // PIN Keypad & Keyboard Input
+    $('pin-keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pin-key]');
+      if (btn) handlePinDigit(btn.dataset.pinKey);
+    });
+    $('pin-back-btn').addEventListener('click', () => {
+      state.pinBuffer = state.pinBuffer.slice(0, -1);
+      updatePinDots();
+    });
+    $('pin-cancel-btn').addEventListener('click', () => $('pin-modal').classList.add('hidden'));
+    window.addEventListener('keydown', (e) => {
+      if ($('pin-modal').classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) handlePinDigit(e.key);
+      else if (e.key === 'Backspace') { state.pinBuffer = state.pinBuffer.slice(0, -1); updatePinDots(); }
+      else if (e.key === 'Escape') $('pin-modal').classList.add('hidden');
+    });
+
+    // Client Services & Lightbox
+    $('service-cat-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cat]');
+      if (b) { state.activeCat = b.dataset.cat; renderClientView(); }
+    });
+    $('client-services-list').addEventListener('click', (e) => {
+      const lb = e.target.closest('button[data-lb-srv]');
+      if (lb) {
+        e.stopPropagation();
+        const s = state.config.services.find((x) => x.id === lb.dataset.lbSrv);
+        if (s && s.photos && s.photos.length) {
+          state.lbPhotos = s.photos;
+          state.lbIdx = Number(lb.dataset.lbIdx);
+          state.lbTitle = srvName(s);
+          $('lb-title').textContent = state.lbTitle;
+          $('lb-counter').textContent = `${state.lbIdx + 1} / ${state.lbPhotos.length}`;
+          $('lb-img').src = state.lbPhotos[state.lbIdx];
+          $('lightbox-modal').classList.remove('hidden');
+        }
+        return;
+      }
+      const card = e.target.closest('[data-toggle-srv]');
+      if (!card) return;
+      const id = card.dataset.toggleSrv;
+      state.selectedServiceIds = state.selectedServiceIds.includes(id)
+        ? state.selectedServiceIds.filter((x) => x !== id)
+        : [...state.selectedServiceIds, id];
+      renderClientView();
+    });
+
+    $('lb-close-btn').addEventListener('click', () => $('lightbox-modal').classList.add('hidden'));
+    $('lb-prev-btn').addEventListener('click', () => {
+      state.lbIdx = (state.lbIdx - 1 + state.lbPhotos.length) % state.lbPhotos.length;
+      $('lb-counter').textContent = `${state.lbIdx + 1} / ${state.lbPhotos.length}`;
+      $('lb-img').src = state.lbPhotos[state.lbIdx];
+    });
+    $('lb-next-btn').addEventListener('click', () => {
+      state.lbIdx = (state.lbIdx + 1) % state.lbPhotos.length;
+      $('lb-counter').textContent = `${state.lbIdx + 1} / ${state.lbPhotos.length}`;
+      $('lb-img').src = state.lbPhotos[state.lbIdx];
+    });
+
+    $('bar-jump-btn').addEventListener('click', () => $('lbl-step-time').scrollIntoView({ behavior: 'smooth' }));
+
+    // Client Calendar & Time Slots
+    $('cal-prev-btn').addEventListener('click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderClientCalendar(); });
+    $('cal-next-btn').addEventListener('click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderClientCalendar(); });
+    $('cal-days-grid').addEventListener('click', (e) => {
+      const blk = e.target.closest('button[data-cal-blk]');
+      if (blk) {
+        const r = state.config.blockedDates[blk.dataset.calBlk];
+        return showToast(r ? `${t().dateBlockedToast} (${r})` : t().dateBlockedToast);
+      }
+      const btn = e.target.closest('button[data-cal-date]');
+      if (!btn) return;
+      state.selectedDate = btn.dataset.calDate;
+      state.selectedTime = '';
+      renderClientCalendar();
+      renderClientTimeSlots();
+    });
+    $('time-slots-container').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-slot]');
+      if (b) { state.selectedTime = b.dataset.slot; renderClientTimeSlots(); }
+    });
+    $('client-payment-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-pay]');
+      if (b) { state.paymentMethod = b.dataset.pay; renderClientView(); }
+    });
+
+    // Confirm Booking -> Write to Firestore + Open WhatsApp Modal
+    $('confirm-booking-btn').addEventListener('click', async () => {
+      const dict = t();
+      const selSrvs = state.config.services.filter((s) => state.selectedServiceIds.includes(s.id));
+      if (selSrvs.length === 0) return showToast(dict.errSrv);
+      if (!state.selectedTime) return showToast(dict.errTime);
+      const name = $('inp-client-name').value.trim();
+      const phone = $('inp-client-phone').value.trim();
+      if (!name || !phone) return showToast(dict.errDetails);
+
+      const dur = selSrvs.reduce((a, b) => a + Number(b.duration), 0);
+      const total = selSrvs.reduce((a, b) => a + Number(b.price), 0);
+      const endTime = toHHMM(toMins(state.selectedTime) + dur);
+      const notes = $('inp-client-notes').value.trim();
+
+      const appt = {
+        id: 'appt_' + Date.now(),
+        clientName: name,
+        clientPhone: phone,
+        date: state.selectedDate,
+        startTime: state.selectedTime,
+        endTime,
+        duration: dur,
+        services: selSrvs.map((s) => ({ id: s.id, nameEn: s.nameEn, nameFr: s.nameFr, price: s.price, duration: s.duration })),
+        totalPrice: total,
+        paymentMethod: state.paymentMethod,
+        paymentStatus: 'unpaid',
+        status: 'active',
+        notes,
+        createdAt: new Date().toISOString(),
+      };
+
+      await saveAppointmentToCloud(appt);
+
+      const srvsText = selSrvs.map((s) => `• ${srvName(s)} (${s.duration}m) — Rs ${s.price}`).join('\n');
+      const waMsg = dict.waBooking(
+        state.config.salonName, srvsText, fmtDate(appt.date), appt.startTime, appt.endTime,
+        dur, total, appt.paymentMethod, name, phone, notes
+      );
+
+      state.selectedTime = '';
+      $('inp-client-name').value = '';
+      $('inp-client-phone').value = '';
+      $('inp-client-notes').value = '';
+      renderAll();
+
+      $('cm-title').textContent = dict.cmTitle;
+      $('cm-subtitle').textContent = dict.cmSubtitle;
+      $('cm-wa-text').textContent = waMsg;
+      $('cm-send-wa-btn').textContent = dict.sendWa;
+      $('cm-copy-btn').textContent = dict.copyMsg;
+      $('confirm-modal').classList.remove('hidden');
+    });
+
+    $('cm-close-btn').addEventListener('click', () => $('confirm-modal').classList.add('hidden'));
+    $('cm-copy-btn').addEventListener('click', () => copyText($('cm-wa-text').textContent));
+    $('cm-send-wa-btn').addEventListener('click', () => {
+      const ph = cleanPhone(state.config.whatsappNumber);
+      window.open(`https://wa.me/${ph}?text=${encodeURIComponent($('cm-wa-text').textContent)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // Manager Sub-Tabs & Filters
+    document.querySelectorAll('.mtab-btn').forEach((b) => {
+      b.addEventListener('click', () => { state.managerTab = b.dataset.mtab; renderManagerView(); });
+    });
+    $('filter-today-btn').addEventListener('click', () => { state.mgrFilter = 'today'; state.mgrDate = todayISO; renderMgrSchedule(); });
+    $('filter-all-btn').addEventListener('click', () => { state.mgrFilter = 'all'; renderMgrSchedule(); });
+    $('filter-date-input').addEventListener('change', (e) => { state.mgrDate = e.target.value || todayISO; state.mgrFilter = 'date'; renderMgrSchedule(); });
+
+    // Manager Appointment Card Actions
+    $('mgr-appointments-list').addEventListener('click', async (e) => {
+      const cyc = e.target.closest('button[data-cycle-pay]');
+      if (cyc) {
+        const a = state.appointments.find((x) => x.id === cyc.dataset.cyclePay);
+        if (a) {
+          const seq = ['unpaid', 'deposit', 'paid'];
+          const next = seq[(seq.indexOf(a.paymentStatus) + 1) % seq.length];
+          await updateAppointmentInCloud(a.id, { paymentStatus: next });
+          renderManagerView();
+        }
+        return;
+      }
+
+      const can = e.target.closest('button[data-cancel]');
+      if (can) {
+        await updateAppointmentInCloud(can.dataset.cancel, { status: 'cancelled' });
+        renderAll();
+        return;
+      }
+
+      const rem = e.target.closest('button[data-remind]');
+      if (rem) {
+        const a = state.appointments.find((x) => x.id === rem.dataset.remind);
+        if (a) {
+          let ph = cleanPhone(a.clientPhone);
+          if (ph.length === 8) ph = '230' + ph;
+          const msg = t().waReminder(a.clientName, state.config.salonName, fmtDate(a.date), a.startTime);
+          window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+        return;
+      }
+
+      const ear = e.target.closest('button[data-early]');
+      if (ear) {
+        const a = state.appointments.find((x) => x.id === ear.dataset.early);
+        if (!a) return;
+        state.earlyTargetId = a.id;
+        $('et-title').textContent = t().etTitle;
+        $('et-subtitle').textContent = t().etSubtitle(a.clientName, a.endTime);
+        $('et-now-btn').textContent = t().etNow;
+        $('et-15-btn').textContent = t().et15;
+        $('et-30-btn').textContent = t().et30;
+        $('et-time-lbl').textContent = t().etTimeLbl;
+        $('et-confirm-btn').textContent = t().etConfirm;
+        $('et-time-input').value = toHHMM(Math.max(toMins(a.startTime) + 5, toMins(a.endTime) - 15));
+        $('early-modal').classList.remove('hidden');
+      }
+    });
+
+    // Finished Early Modal
+    $('et-close-btn').addEventListener('click', () => $('early-modal').classList.add('hidden'));
+    $('et-now-btn').addEventListener('click', () => { const d = new Date(); $('et-time-input').value = toHHMM(d.getHours() * 60 + d.getMinutes()); });
+    $('et-15-btn').addEventListener('click', () => {
+      const a = state.appointments.find((x) => x.id === state.earlyTargetId);
+      if (a) $('et-time-input').value = toHHMM(Math.max(toMins(a.startTime) + 5, toMins(a.endTime) - 15));
+    });
+    $('et-30-btn').addEventListener('click', () => {
+      const a = state.appointments.find((x) => x.id === state.earlyTargetId);
+      if (a) $('et-time-input').value = toHHMM(Math.max(toMins(a.startTime) + 5, toMins(a.endTime) - 30));
+    });
+    $('et-confirm-btn').addEventListener('click', async () => {
+      const a = state.appointments.find((x) => x.id === state.earlyTargetId);
+      if (!a) return;
+      const newEnd = $('et-time-input').value || a.endTime;
+      await updateAppointmentInCloud(a.id, { status: 'completed', endTime: newEnd });
+      $('early-modal').classList.add('hidden');
+      renderAll();
+
+      const nextClient = state.appointments
+        .filter((x) => x.date === a.date && x.status === 'active' && x.id !== a.id && toMins(x.startTime) >= toMins(a.startTime))
+        .sort((x, y) => toMins(x.startTime) - toMins(y.startTime))[0];
+
+      if (nextClient) {
+        state.notifyTargetId = nextClient.id;
+        $('nn-title').textContent = t().nnTitle;
+        $('nn-subtitle').textContent = t().nnSubtitle;
+        $('nn-client-name').textContent = nextClient.clientName;
+        $('nn-client-phone').textContent = nextClient.clientPhone;
+        $('nn-orig-time').textContent = t().nnOrigTime(nextClient.startTime);
+        $('nn-send-wa-btn').textContent = t().nnSend;
+        $('nn-copy-btn').textContent = t().copyMsg;
+        $('nn-msg-textarea').value = t().waEarly(nextClient.clientName, state.config.salonName, newEnd, nextClient.startTime);
+        $('notify-next-modal').classList.remove('hidden');
+      } else {
+        showToast(t().noNextClient);
+      }
+    });
+
+    $('nn-close-btn').addEventListener('click', () => $('notify-next-modal').classList.add('hidden'));
+    $('nn-copy-btn').addEventListener('click', () => copyText($('nn-msg-textarea').value));
+    $('nn-send-wa-btn').addEventListener('click', () => {
+      const nextClient = state.appointments.find((x) => x.id === state.notifyTargetId);
+      if (!nextClient) return;
+      let ph = cleanPhone(nextClient.clientPhone);
+      if (ph.length === 8) ph = '230' + ph;
+      $('notify-next-modal').classList.add('hidden');
+      window.open(`https://wa.me/${ph}?text=${encodeURIComponent($('nn-msg-textarea').value)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // Cancel All Modal
+    function updateCancelAllCounts() {
+      const d = $('ca-date-input').value || state.mgrDate;
+      $('ca-opt-date-count').textContent = t().caCount(state.appointments.filter((a) => a.status === 'active' && a.date === d).length);
+      $('ca-opt-all-count').textContent = t().caCount(state.appointments.filter((a) => a.status === 'active').length);
+    }
+    $('open-cancel-all-btn').addEventListener('click', () => {
+      const dict = t();
+      $('ca-title').textContent = dict.caTitle;
+      $('ca-subtitle').textContent = dict.caSubtitle;
+      $('ca-opt-date-lbl').textContent = dict.caOptDate;
+      $('ca-opt-all-lbl').textContent = dict.caOptAll;
+      $('ca-execute-btn').textContent = dict.caExecute;
+      $('ca-finish-btn').textContent = dict.caFinish;
+      $('ca-date-input').value = state.mgrDate;
+      $('ca-step-select').classList.remove('hidden');
+      $('ca-step-notify').classList.add('hidden');
+      updateCancelAllCounts();
+      $('cancel-all-modal').classList.remove('hidden');
+    });
+    $('ca-close-btn').addEventListener('click', () => $('cancel-all-modal').classList.add('hidden'));
+    $('ca-finish-btn').addEventListener('click', () => $('cancel-all-modal').classList.add('hidden'));
+    $('ca-date-input').addEventListener('change', updateCancelAllCounts);
+    $('ca-execute-btn').addEventListener('click', async () => {
+      const scope = document.querySelector('input[name="ca-scope"]:checked').value;
+      const d = $('ca-date-input').value || state.mgrDate;
+      const targets = state.appointments.filter((a) => a.status === 'active' && (scope === 'all' || a.date === d));
+      if (targets.length === 0) return showToast(t().caNone);
+
+      if (db) {
+        try {
+          const batch = writeBatch(db);
+          targets.forEach((a) => batch.update(doc(db, 'appointments', a.id), { status: 'cancelled' }));
+          await batch.commit();
+        } catch {}
+      }
+      targets.forEach((a) => { a.status = 'cancelled'; });
+      saveLS(LS_APPTS, state.appointments);
+      renderAll();
+
+      $('ca-done-banner').textContent = t().caDone(targets.length);
+      $('ca-affected-list').innerHTML = targets.map((a) => `
+        <div class="bg-white rounded-2xl p-3 border border-roseNude flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-espresso truncate">${esc(a.clientName)}</p>
+            <p class="text-[11px] text-stone-500">${fmtDate(a.date)} • ${a.startTime}</p>
+          </div>
+          <button type="button" data-ca-wa="${a.id}" class="tap px-3 py-2 rounded-xl bg-whatsapp text-white text-[11px] font-bold shrink-0">${t().caNotifyBtn}</button>
+        </div>
+      `).join('');
+      $('ca-step-select').classList.add('hidden');
+      $('ca-step-notify').classList.remove('hidden');
+    });
+    $('ca-affected-list').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-ca-wa]');
+      if (!b) return;
+      const a = state.appointments.find((x) => x.id === b.dataset.caWa);
+      if (!a) return;
+      let ph = cleanPhone(a.clientPhone);
+      if (ph.length === 8) ph = '230' + ph;
+      const msg = t().waCancel(a.clientName, state.config.salonName, fmtDate(a.date), a.startTime);
+      window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // Walk-in Modal
+    $('open-walkin-btn').addEventListener('click', () => {
+      const dict = t();
+      $('wi-title').textContent = dict.wiTitle;
+      $('wi-lbl-name').textContent = dict.wiName;
+      $('wi-lbl-phone').textContent = dict.wiPhone;
+      $('wi-lbl-date').textContent = dict.wiDate;
+      $('wi-lbl-time').textContent = dict.wiTime;
+      $('wi-lbl-srv').textContent = dict.wiSrv;
+      $('wi-lbl-pay').textContent = dict.wiPay;
+      $('wi-lbl-status').textContent = dict.wiStatus;
+      $('wi-save-btn').textContent = dict.wiSave;
+      $('wi-date').value = state.mgrDate;
+      $('wi-service').innerHTML = state.config.services.map((s) => `<option value="${s.id}">${esc(srvName(s))} (${s.duration}m — Rs ${s.price})</option>`).join('');
+      $('walkin-modal').classList.remove('hidden');
+    });
+    $('wi-close-btn').addEventListener('click', () => $('walkin-modal').classList.add('hidden'));
+    $('wi-save-btn').addEventListener('click', async () => {
+      const name = $('wi-name').value.trim();
+      const phone = $('wi-phone').value.trim();
+      if (!name || !phone) return showToast(t().errDetails);
+      const s = state.config.services.find((x) => x.id === $('wi-service').value) || state.config.services[0];
+      const st = $('wi-time').value || '11:30';
+      const appt = {
+        id: 'wi_' + Date.now(),
+        clientName: name,
+        clientPhone: phone,
+        date: $('wi-date').value || state.mgrDate,
+        startTime: st,
+        endTime: toHHMM(toMins(st) + Number(s.duration)),
+        duration: Number(s.duration),
+        services: [{ id: s.id, nameEn: s.nameEn, nameFr: s.nameFr, price: s.price, duration: s.duration }],
+        totalPrice: Number(s.price),
+        paymentMethod: $('wi-pay').value,
+        paymentStatus: $('wi-status').value,
+        status: 'active',
+        notes: '',
+        createdAt: new Date().toISOString(),
+      };
+      await saveAppointmentToCloud(appt);
+      $('wi-name').value = '';
+      $('wi-phone').value = '';
+      $('walkin-modal').classList.add('hidden');
+      renderAll();
+      showToast(t().toastSaved);
+    });
+
+    // Blocked Dates Tab
+    $('blk-prev-btn').addEventListener('click', () => { state.blkMonth--; if (state.blkMonth < 0) { state.blkMonth = 11; state.blkYear--; } renderMgrBlocked(); });
+    $('blk-next-btn').addEventListener('click', () => { state.blkMonth++; if (state.blkMonth > 11) { state.blkMonth = 0; state.blkYear++; } renderMgrBlocked(); });
+    $('blk-grid').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-blk-pick]');
+      if (b) { state.blkSelDate = b.dataset.blkPick; renderMgrBlocked(); }
+    });
+    $('blk-reason-pills').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-blk-chip]');
+      if (b) $('blk-reason-input').value = b.dataset.blkChip;
+    });
+    $('blk-toggle-btn').addEventListener('click', async () => {
+      const nextCfg = { ...state.config, blockedDates: { ...(state.config.blockedDates || {}) } };
+      if (isBlocked(state.blkSelDate)) delete nextCfg.blockedDates[state.blkSelDate];
+      else nextCfg.blockedDates[state.blkSelDate] = $('blk-reason-input').value.trim() || t().blkChips[0];
+      await saveConfigToCloud(nextCfg);
+      renderAll();
+      showToast(t().toastSaved);
+    });
+    $('blk-list-container').addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-unblk]');
+      if (!b) return;
+      const nextCfg = { ...state.config, blockedDates: { ...(state.config.blockedDates || {}) } };
+      delete nextCfg.blockedDates[b.dataset.unblk];
+      await saveConfigToCloud(nextCfg);
+      renderAll();
+      showToast(t().toastSaved);
+    });
+
+    // Clients Tab
+    $('cli-save-btn').addEventListener('click', async () => {
+      const name = $('cli-name-inp').value.trim();
+      const phone = $('cli-phone-inp').value.trim();
+      const notes = $('cli-notes-inp').value.trim();
+      if (!name || !phone) return showToast(t().errDetails);
+      const nextCfg = { ...state.config, clientNotes: { ...(state.config.clientNotes || {}), [phone]: { name, notes } } };
+      await saveConfigToCloud(nextCfg);
+      $('cli-name-inp').value = '';
+      $('cli-phone-inp').value = '';
+      $('cli-notes-inp').value = '';
+      renderMgrClients();
+      showToast(t().toastSaved);
+    });
+    $('mgr-clients-list').addEventListener('change', async (e) => {
+      const inp = e.target.closest('input[data-cli-note-phone]');
+      if (!inp) return;
+      const ph = inp.dataset.cliNotePhone;
+      const nm = inp.dataset.cliNoteName;
+      const nextCfg = { ...state.config, clientNotes: { ...(state.config.clientNotes || {}), [ph]: { name: nm, notes: inp.value } } };
+      await saveConfigToCloud(nextCfg);
+      showToast(t().toastSaved);
+    });
+
+    // Settings, Share Links & Service Photos
+    $('copy-client-link-btn').addEventListener('click', () => {
+      const base = window.location.origin + window.location.pathname;
+      copyText(base);
+    });
+    $('copy-admin-link-btn').addEventListener('click', () => {
+      const base = window.location.origin + window.location.pathname + '?admin=true';
+      copyText(base);
+    });
+
+    $('save-cfg-btn').addEventListener('click', async () => {
+      const nextCfg = {
+        ...state.config,
+        salonName: $('cfg-name').value.trim() || 'Atelier Velvet Nails',
+        salonSubtitle: $('cfg-sub').value.trim(),
+        whatsappNumber: cleanPhone($('cfg-wa').value) || '23057029763',
+        adminPin: ($('cfg-pin').value.replace(/\D/g, '') || '1234').slice(0, 4),
+        openHour: Math.max(6, Math.min(14, Number($('cfg-open').value) || 9)),
+        closeHour: Math.max(13, Math.min(23, Number($('cfg-close').value) || 18)),
+        bufferMinutes: Number($('cfg-buf').value || 10),
+      };
+      await saveConfigToCloud(nextCfg);
+      renderAll();
+      showToast(t().toastSaved);
+    });
+
+    $('add-srv-btn').addEventListener('click', async () => {
+      const en = $('new-srv-en').value.trim();
+      const fr = $('new-srv-fr').value.trim() || en;
+      const price = Number($('new-srv-price').value);
+      const dur = Number($('new-srv-dur').value);
+      if (!en || !price || !dur) return showToast(t().errDetails);
+      const nextSrvs = [...state.config.services, {
+        id: 'srv_' + Date.now(),
+        category: $('new-srv-cat').value,
+        nameEn: en, nameFr: fr, descEn: '', descFr: '',
+        duration: dur, price, photos: []
+      }];
+      await saveConfigToCloud({ ...state.config, services: nextSrvs });
+      $('new-srv-en').value = ''; $('new-srv-fr').value = ''; $('new-srv-price').value = ''; $('new-srv-dur').value = '';
+      renderAll();
+      showToast(t().toastSaved);
+    });
+
+    $('mgr-services-list').addEventListener('change', async (e) => {
+      const fileInp = e.target.closest('input[data-upload-srv]');
+      if (fileInp && fileInp.files && fileInp.files.length) {
+        const nextSrvs = state.config.services.map((s) => ({ ...s, photos: [...(s.photos || [])] }));
+        const target = nextSrvs.find((s) => s.id === fileInp.dataset.uploadSrv);
+        if (!target) return;
+        for (const f of Array.from(fileInp.files)) {
+          try { target.photos.push(await compressPhoto(f)); } catch {}
+        }
+        await saveConfigToCloud({ ...state.config, services: nextSrvs });
+        renderAll();
+        showToast(t().toastPhoto);
+        return;
+      }
+
+      const pr = e.target.closest('input[data-edit-price]');
+      if (pr) {
+        const nextSrvs = state.config.services.map((s) => s.id === pr.dataset.editPrice ? { ...s, price: Math.max(0, Number(pr.value) || 0) } : s);
+        await saveConfigToCloud({ ...state.config, services: nextSrvs });
+        renderClientView();
+        showToast(t().toastSaved);
+        return;
+      }
+
+      const dr = e.target.closest('input[data-edit-dur]');
+      if (dr) {
+        const nextSrvs = state.config.services.map((s) => s.id === dr.dataset.editDur ? { ...s, duration: Math.max(5, Number(dr.value) || 30) } : s);
+        await saveConfigToCloud({ ...state.config, services: nextSrvs });
+        renderClientView();
+        showToast(t().toastSaved);
+      }
+    });
+
+    $('mgr-services-list').addEventListener('click', async (e) => {
+      const delPh = e.target.closest('button[data-del-photo-srv]');
+      if (delPh) {
+        const nextSrvs = state.config.services.map((s) => {
+          if (s.id !== delPh.dataset.delPhotoSrv) return s;
+          const ph = [...(s.photos || [])];
+          ph.splice(Number(delPh.dataset.delPhotoIdx), 1);
+          return { ...s, photos: ph };
+        });
+        await saveConfigToCloud({ ...state.config, services: nextSrvs });
+        renderAll();
+        return;
+      }
+
+      const addUrl = e.target.closest('button[data-add-url]');
+      if (addUrl) {
+        const id = addUrl.dataset.addUrl;
+        const inp = document.querySelector(`input[data-url-inp="${id}"]`);
+        const url = inp ? inp.value.trim() : '';
+        if (!url) return;
+        const nextSrvs = state.config.services.map((s) => s.id === id ? { ...s, photos: [...(s.photos || []), url] } : s);
+        await saveConfigToCloud({ ...state.config, services: nextSrvs });
+        renderAll();
+        showToast(t().toastPhoto);
+        return;
+      }
+
+      const delSrv = e.target.closest('button[data-del-srv]');
+      if (delSrv) {
+        const id = delSrv.dataset.delSrv;
+        const nextSrvs = state.config.services.filter((s) => s.id !== id);
+        state.selectedServiceIds = state.selectedServiceIds.filter((x) => x !== id);
+        await saveConfigToCloud({ ...state.config, services: nextSrvs });
+        renderAll();
+      }
+    });
+
+    // =========================================================
+    // 11. BOOTSTRAP
+    // =========================================================
+    renderAll();
+    initFirebaseSync();
+
+    // Check if URL has ?admin=true
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === 'true') {
+      if (state.isAdminUnlocked) {
+        state.activeView = 'manager';
+        renderAll();
+      } else {
+        openPinModal();
+      }
+    }
+  </script>
+</body>
+</html>
